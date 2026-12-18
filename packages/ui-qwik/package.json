@@ -53,7 +53,7 @@
     "np": "^12.1.1",
     "oxlint-plugin-qwik": "^0.0.9",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },

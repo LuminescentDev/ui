@@ -51,7 +51,7 @@
     "globals": "17.15.0",
     "np": "^12.1.1",
     "oxlint-plugin-qwik": "^0.0.9",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vite-tsconfig-paths": "^6.1.1"
