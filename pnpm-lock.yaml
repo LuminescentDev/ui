@@ -240,8 +240,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       globals:
-        specifier: 17.15.0
-        version: 17.15.0
+        specifier: 17.15.1
+        version: 17.15.1
       np:
         specifier: ^12.1.1
         version: 12.1.1(@types/node@26.6.12)(typescript@7.1.2)
@@ -349,8 +349,8 @@ importers:
         specifier: 26.6.12
         version: 26.6.12
       globals:
-        specifier: 17.15.0
-        version: 17.15.0
+        specifier: 17.15.1
+        version: 17.15.1
       np:
         specifier: ^12.1.1
         version: 12.1.1(@types/node@26.6.12)(typescript@7.1.2)
@@ -3914,6 +3914,10 @@ packages:
 
   globals@17.15.0:
     resolution: {integrity: sha512-OyBOdPnzu9B2lFpums9/4wcyNHx4haAxY2X5PgO9LqCvXJgKYMMr/1y4TU7om/vTy4eYqRsVes1ZTJEJYKap8Q==}
+    engines: {node: '>=18'}
+
+  globals@17.15.1:
+    resolution: {integrity: sha512-F38EYmQkyFjZRJYF47oJBW7OrGX7bwqDeMJVty5FjcsaP7yxt32w+cx+4unNrLBwfkGTiyDu1S+cHj+/ZL+7gQ==}
     engines: {node: '>=18'}
 
   globby@14.1.0:
@@ -9410,6 +9414,8 @@ snapshots:
       ini: 4.1.1
 
   globals@17.15.0: {}
+
+  globals@17.15.1: {}
 
   globby@14.1.0:
     dependencies:

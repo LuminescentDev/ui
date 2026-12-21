@@ -48,7 +48,7 @@
     "@qwik.dev/core": "^2.0.0-rc.6",
     "@qwik.dev/router": "^2.0.0-rc.6",
     "@types/node": "26.6.12",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "np": "^12.1.1",
     "oxlint-plugin-qwik": "^0.0.9",
     "typescript": "7.1.2",
