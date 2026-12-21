@@ -231,10 +231,10 @@ importers:
   packages/icons-qwik:
     devDependencies:
       '@qwik.dev/core':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)
       '@qwik.dev/router':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(supports-color@7.2.0)(typescript@7.1.2)
       '@types/node':
         specifier: 26.6.12
@@ -279,10 +279,10 @@ importers:
         specifier: workspace:*
         version: link:../ui-qwik
       '@qwik.dev/core':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)
       '@qwik.dev/router':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@7.2.0))(sass@1.106.1)(stylus@0.62.0(supports-color@7.2.0))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(supports-color@7.2.0)(typescript@7.1.2)
       '@tailwindcss/vite':
         specifier: ^4.3.3
@@ -337,10 +337,10 @@ importers:
         version: link:../ui
     devDependencies:
       '@qwik.dev/core':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass@1.106.1)(stylus@0.62.0(supports-color@10.2.2))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)
       '@qwik.dev/router':
-        specifier: ^2.0.0-rc.0
+        specifier: ^2.0.0-rc.6
         version: 2.0.0-rc.6(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass@1.106.1)(stylus@0.62.0(supports-color@10.2.2))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass@1.106.1)(stylus@0.62.0(supports-color@10.2.2))(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.0))(supports-color@10.2.2)(typescript@7.1.2)
       '@tailwindcss/vite':
         specifier: ^4.3.3
