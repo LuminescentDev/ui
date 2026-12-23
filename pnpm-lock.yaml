@@ -307,7 +307,7 @@ importers:
         version: 4.3.5
       ts-morph:
         specifier: '29'
-        version: 29.0.1
+        version: 29.1.0
       typescript:
         specifier: 7.1.2
         version: 7.1.2
@@ -5657,8 +5657,8 @@ packages:
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
 
-  ts-morph@29.0.1:
-    resolution: {integrity: sha512-4ETdNsqIwDVdn9t28qxSLvn3hcvBU6TQ8pWq/vJ9J8ZWjORNyAd0nHAI7DYGQpza9BXpZRC0QH1cOLN/Ntrinw==}
+  ts-morph@29.1.0:
+    resolution: {integrity: sha512-RZzXwnYyWvrgAkuDwom7zz6WsSjzY3/P6kw5cAhhl8efMpsKvC0DMZ4KgKJj2oWVmsIvCDGjrsfFPKNntm1zYg==}
 
   tsconfck@3.1.6:
     resolution: {integrity: sha512-ks6Vjr/jEw0P1gmOVwutM3B7fWxoWBL2KRDb1JfqGVawBmO5UsvmWOQFGHBPl5yxYz4eERr19E6L7NMv+Fej4w==}
@@ -12002,7 +12002,7 @@ snapshots:
 
   trough@2.2.0: {}
 
-  ts-morph@29.0.1:
+  ts-morph@29.1.0:
     dependencies:
       '@ts-morph/common': 0.30.0
       code-block-writer: 13.0.3
