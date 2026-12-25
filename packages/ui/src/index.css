@@ -15,7 +15,6 @@
   --lum-label-gap: 0.25rem;
   --lum-border-radius: var(--radius-lg);
   --lum-border-superellipse: 2;
-  --lum-border-superellipse-radius-multiplier: 2;
   --lum-border-mix: 20%;
   --lum-depth: 0;
   --lum-gradient-mix: 20%;
@@ -313,541 +312,246 @@
   }
 }
 
-@utility rounded-lum {
-  border-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
+@utility lum-radius-vars {
+  --lum-adjusted-radius: var(--lum-border-radius);
+
+  @supports (corner-shape: squircle) and (width: calc(1px * pow(2, 2))) {
     corner-shape: superellipse(var(--lum-border-superellipse));
-    border-radius: calc(
+    /* Match the circular corner's inset along the 45-degree diagonal. */
+    --lum-superellipse-n: pow(2, var(--lum-border-superellipse));
+    --lum-adjusted-radius: calc(
       var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
+        var(
+          --lum-border-superellipse-radius-multiplier,
+          (1 - pow(0.5, 1 / 2)) / (1 - pow(0.5, 1 / var(--lum-superellipse-n)))
+        )
     );
   }
+}
+
+@utility rounded-lum {
+  @apply lum-radius-vars;
+  border-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-* {
+  @apply lum-radius-vars;
   border-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-t {
-  border-top-left-radius: var(--lum-border-radius);
-  border-top-right-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-top-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-top-left-radius: var(--lum-adjusted-radius);
+  border-top-right-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-t-* {
+  @apply lum-radius-vars;
   border-top-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-top-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-top-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-b {
-  border-bottom-right-radius: var(--lum-border-radius);
-  border-bottom-left-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-bottom-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-bottom-right-radius: var(--lum-adjusted-radius);
+  border-bottom-left-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-b-* {
+  @apply lum-radius-vars;
   border-bottom-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-bottom-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-bottom-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-l {
-  border-top-left-radius: var(--lum-border-radius);
-  border-bottom-left-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-bottom-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-top-left-radius: var(--lum-adjusted-radius);
+  border-bottom-left-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-l-* {
+  @apply lum-radius-vars;
   border-top-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-bottom-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-bottom-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-r {
-  border-top-right-radius: var(--lum-border-radius);
-  border-bottom-right-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-bottom-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-top-right-radius: var(--lum-adjusted-radius);
+  border-bottom-right-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-r-* {
+  @apply lum-radius-vars;
   border-top-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-bottom-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-bottom-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-tl {
-  border-top-left-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-top-left-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-tl-* {
+  @apply lum-radius-vars;
   border-top-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-tr {
-  border-top-right-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-top-right-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-tr-* {
+  @apply lum-radius-vars;
   border-top-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-top-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-bl {
-  border-bottom-left-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-left-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-bottom-left-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-bl-* {
+  @apply lum-radius-vars;
   border-bottom-left-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-left-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-br {
-  border-bottom-right-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-right-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-bottom-right-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-br-* {
+  @apply lum-radius-vars;
   border-bottom-right-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-bottom-right-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-s {
-  border-start-start-radius: var(--lum-border-radius);
-  border-end-start-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-start-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-end-start-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-start-start-radius: var(--lum-adjusted-radius);
+  border-end-start-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-s-* {
+  @apply lum-radius-vars;
   border-start-start-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-end-start-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-start-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-end-start-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-e {
-  border-start-end-radius: var(--lum-border-radius);
-  border-end-end-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-end-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-    border-end-end-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-start-end-radius: var(--lum-adjusted-radius);
+  border-end-end-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-e-* {
+  @apply lum-radius-vars;
   border-start-end-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
   border-end-end-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-end-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-    border-end-end-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-ss {
-  border-start-start-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-start-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-start-start-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-ss-* {
+  @apply lum-radius-vars;
   border-start-start-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-start-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-se {
-  border-start-end-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-end-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-start-end-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-se-* {
+  @apply lum-radius-vars;
   border-start-end-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-start-end-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-ee {
-  border-end-end-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-end-end-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-end-end-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-ee-* {
+  @apply lum-radius-vars;
   border-end-end-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-end-end-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility rounded-lum-es {
-  border-end-start-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-end-start-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply lum-radius-vars;
+  border-end-start-radius: var(--lum-adjusted-radius);
 }
 
 @utility rounded-lum-es-* {
+  @apply lum-radius-vars;
   border-end-start-radius: max(
     0px,
-    calc(var(--lum-border-radius) - calc(var(--spacing) * --value(number)))
+    calc(var(--lum-adjusted-radius) - calc(var(--spacing) * --value(number)))
   );
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-end-start-radius: max(
-      0px,
-      calc(
-        var(--lum-border-radius) *
-          var(--lum-border-superellipse-radius-multiplier) -
-          calc(var(--spacing) * --value(number))
-      )
-    );
-  }
 }
 
 @utility border-gradient-* {
@@ -882,36 +586,15 @@
 
 @utility lum-input {
   @apply lum-input-p-2 lum-bg-lum-input-bg hover:lum-bg-lum-input-hover-bg active:lum-bg-lum-input-hover-bg flex touch-manipulation whitespace-nowrap duration-300 ease-out select-none hover:drop-shadow-lg hover:duration-75 active:drop-shadow-lg active:duration-75 disabled:opacity-50 motion-safe:transition;
-  border-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply rounded-lum;
 }
 
 @utility lum-btn {
   @apply lum-btn-p-2 lum-bg-lum-input-bg hover:lum-bg-lum-input-hover-bg active:lum-bg-lum-input-hover-bg flex touch-manipulation items-center text-base whitespace-nowrap duration-300 ease-out select-none hover:drop-shadow-lg hover:duration-75 active:drop-shadow-lg active:duration-75 disabled:opacity-50 motion-safe:transition motion-safe:active:scale-95;
-  border-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply rounded-lum;
 }
 
 @utility lum-card {
   @apply lum-bg-lum-card-bg flex flex-col gap-3 p-7 whitespace-pre-wrap;
-  border-radius: var(--lum-border-radius);
-  @supports (corner-shape: squircle) {
-    corner-shape: superellipse(var(--lum-border-superellipse));
-    border-radius: calc(
-      var(--lum-border-radius) *
-        var(--lum-border-superellipse-radius-multiplier)
-    );
-  }
+  @apply rounded-lum;
 }
