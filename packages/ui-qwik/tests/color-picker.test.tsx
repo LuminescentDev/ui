@@ -33,7 +33,7 @@ it('names the field and buttons and marks the selected color regardless of case'
 
 it('keeps a keyboard-accessible opacity control when the text field is hidden', async () => {
   const { html } = await renderToString(
-    <ColorPicker value="#ff000080" opacity showInput={false} />,
+    <ColorPicker value="#0000ff80" opacity showInput={false} />,
     options
   );
   const slider = html.match(/<input[^>]*aria-label="Opacity"[^>]*>/)?.[0];
