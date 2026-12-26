@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { getClasses } from '../functions';
 
 export interface RangeInputProps extends Omit<
@@ -14,16 +15,32 @@ export interface RangeInputProps extends Omit<
 
 export function RangeInput({
   value,
-  min = 0,
-  max = 10,
+  min: minimum = 0,
+  max: maximum = 10,
+  step = 1,
+  defaultValue,
   onInput,
   outerProps,
   ...props
 }: RangeInputProps) {
-  const [internalValue, setInternalValue] = useState<number>(value ?? min);
-  const currentValue = value ?? internalValue;
-  const filledPercentage = ((currentValue - min) / (max - min)) * 100;
-  const tickCount = max - min - 1;
+  const min = Number.isFinite(minimum) ? minimum : 0;
+  const max = Number.isFinite(maximum) ? maximum : 10;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const initialValue = Number(defaultValue ?? min);
+  const [internalValue, setInternalValue] = useState(initialValue);
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || value !== undefined) return;
+    return onFormReset(field.form, () => setInternalValue(initialValue));
+  }, [initialValue, props.form, value]);
+
+  const next = value ?? internalValue;
+  const currentValue = Number.isFinite(next)
+    ? Math.max(min, Math.min(max, next))
+    : min;
+  const span = max - min;
+  const filledPercentage = span > 0 ? ((currentValue - min) / span) * 100 : 0;
+  const intervals = span / Number(step);
 
   return (
     <div
@@ -33,17 +50,18 @@ export function RangeInput({
         [outerProps?.className ?? '']: !!outerProps?.className,
       })}
     >
-      <div className="absolute flex w-full justify-evenly">
-        {tickCount > 0 &&
-          Array.from({ length: tickCount }).map((_, i) => {
-            return (
-              <div
-                key={i}
-                className="border-l-lum-border/20 my-0.5 h-1 border-l"
-              />
-            );
-          })}
-      </div>
+      {/* One repeating stripe per step. Omit dense or continuous scales. */}
+      {intervals > 1 && intervals <= 100 && (
+        <div
+          className="absolute my-0.5 h-1 w-full opacity-20"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, var(--color-lum-border) 1px, transparent 1px)',
+            backgroundSize: `${100 / intervals}% 100%`,
+            clipPath: 'inset(0 0 0 1px)',
+          }}
+        />
+      )}
       <div
         className="lum-bg-lum-accent group-hover:lum-bg-lum-accent rounded-lum h-2"
         style={{ width: `${filledPercentage}%` }}
@@ -61,12 +79,14 @@ export function RangeInput({
         {...props}
         min={min}
         max={max}
+        ref={inputRef}
         type="range"
+        step={step}
         value={currentValue}
         className="absolute top-0 h-2 w-full cursor-pointer opacity-0"
         onInput={(e) => {
-          const val = parseFloat(e.currentTarget.value);
-          setInternalValue(val);
+          if (value === undefined)
+            setInternalValue(e.currentTarget.valueAsNumber);
           if (onInput) onInput(e);
         }}
       />
