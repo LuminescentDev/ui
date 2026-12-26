@@ -43,12 +43,12 @@ export const NumberInput = component$<NumberInputProps>(
     ...props
   }) => {
     useStyles$(`
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
+    .lum-number-input::-webkit-outer-spin-button,
+    .lum-number-input::-webkit-inner-spin-button {
       -webkit-appearance: none;
       margin: 0;
     }
-    input[type=number] {
+    .lum-number-input {
       -moz-appearance: textfield;
     }
   `);
@@ -90,7 +90,7 @@ export const NumberInput = component$<NumberInputProps>(
             value={value}
             step={step}
             class={{
-              'lum-input lum-input-p-1 rounded-sm text-center': true,
+              'lum-number-input lum-input lum-input-p-1 rounded-sm text-center': true,
               ...getClassObject(Class),
             }}
             preventdefault:wheel
