@@ -1,8 +1,9 @@
 import type { PropsOf } from '@qwik.dev/core';
-import { $, component$, useStyles$ } from '@qwik.dev/core';
+import { $, component$, useSignal, useStyles$ } from '@qwik.dev/core';
 import { Plus } from '../../svg/Plus';
 import { Minus } from '../../svg/Minus';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
 
 interface BaseNumberInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
@@ -30,13 +31,30 @@ type NumberInputProps = BaseNumberInputProps &
       }
   );
 
+function stepInput(input: HTMLInputElement | null, direction: number) {
+  if (
+    !input ||
+    input.disabled ||
+    input.readOnly ||
+    input.step === 'any' ||
+    !direction
+  )
+    return;
+  const previous = input.value;
+  if (direction > 0) input.stepUp();
+  else input.stepDown();
+  if (input.value !== previous) {
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
 export const NumberInput = component$<NumberInputProps>(
   ({
     input,
     class: Class,
     onDecrement$,
     onIncrement$,
-    value = 0,
+    value,
     step = 1,
     outerProps,
     btnProps,
@@ -52,6 +70,18 @@ export const NumberInput = component$<NumberInputProps>(
       -moz-appearance: textfield;
     }
   `);
+
+    const internalValue = useSignal(0);
+    const currentValue = value ?? internalValue.value;
+    const disabled = props.disabled || props.readOnly || btnProps?.disabled;
+
+    const handleStep = $((event: Event, button: HTMLButtonElement) => {
+      if (event.defaultPrevented) return;
+      stepInput(
+        button.parentElement?.querySelector('input') ?? null,
+        button.getAttribute('data-action') === 'increment' ? 1 : -1
+      );
+    });
 
     return (
       <div
@@ -70,16 +100,10 @@ export const NumberInput = component$<NumberInputProps>(
           }}
           data-action="decrement"
           aria-label="Decrement"
-          disabled={props.min ? value <= props.min : false}
-          onClick$={
-            onDecrement$ ??
-            $((event, element) => {
-              const siblingInput =
-                element.nextElementSibling as HTMLInputElement;
-              siblingInput.stepDown();
-              siblingInput.dispatchEvent(new Event('input', { bubbles: true }));
-            })
+          disabled={
+            disabled || (props.min !== undefined && currentValue <= props.min)
           }
+          onClick$={[btnProps?.onClick$, onDecrement$ ?? handleStep]}
         >
           <Minus size={20} />
         </button>
@@ -87,22 +111,33 @@ export const NumberInput = component$<NumberInputProps>(
           <input
             {...props}
             type="number"
-            value={value}
+            value={value ?? 0}
             step={step}
             class={{
               'lum-input lum-input-p-1 rounded-sm text-center': true,
               ...getClassObject(Class),
             }}
-            preventdefault:wheel
-            onWheel$={(e) => {
-              const inputElement = e.target as HTMLInputElement;
-              if (e.deltaY < 0) {
-                inputElement.stepUp();
-              } else {
-                inputElement.stepDown();
-              }
-              inputElement.dispatchEvent(new Event('input', { bubbles: true }));
-            }}
+            document:onReset$={[
+              props['document:onReset$'],
+              $((event, input) => {
+                afterFormReset(event, input, () => {
+                  input.value = String(value ?? 0);
+                  internalValue.value = value ?? 0;
+                });
+              }),
+            ]}
+            onInput$={[
+              $((_, element) => {
+                if (value === undefined)
+                  internalValue.value = element.valueAsNumber;
+              }),
+              props.onInput$,
+            ]}
+            preventdefault:wheel={!props.disabled && !props.readOnly}
+            onWheel$={[
+              props.onWheel$,
+              $((e, element) => stepInput(element, -e.deltaY)),
+            ]}
           />
         )}
         <button
@@ -114,16 +149,10 @@ export const NumberInput = component$<NumberInputProps>(
           }}
           data-action="increment"
           aria-label="Increment"
-          disabled={props.max ? value >= props.max : false}
-          onClick$={
-            onIncrement$ ??
-            $((event, element) => {
-              const siblingInput =
-                element.previousElementSibling as HTMLInputElement;
-              siblingInput.stepUp();
-              siblingInput.dispatchEvent(new Event('input', { bubbles: true }));
-            })
+          disabled={
+            disabled || (props.max !== undefined && currentValue >= props.max)
           }
+          onClick$={[btnProps?.onClick$, onIncrement$ ?? handleStep]}
         >
           <Plus size={20} />
         </button>
