@@ -1,5 +1,5 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
-import { $, component$, useStore } from '@qwik.dev/core';
+import { $, component$, useStore, useTask$ } from '@qwik.dev/core';
 import {
   getBrightness,
   hexToRgba,
@@ -20,6 +20,24 @@ export interface ColorPickerProps extends Omit<PropsOf<'div'>, 'onInput$'> {
   horizontal?: boolean;
   showInput?: boolean;
   opacity?: boolean;
+}
+
+const height = 150;
+const width = height - 25;
+const maxHue = height - 2;
+
+function pickerState(value: string) {
+  const { h, s, v, a = 1 } = rgbToHsv(hexToRgba(value));
+  return {
+    hue: {
+      position: h * maxHue,
+      color: rgbToHex(hsvToRgb({ h, s: 1, v: 1 })),
+    },
+    opacity: { position: (1 - a) * maxHue },
+    bPosition: (1 - v) * maxHue,
+    sPosition: s * width,
+    value,
+  };
 }
 
 export const ColorPicker = component$<ColorPickerProps>(
@@ -49,28 +67,19 @@ export const ColorPicker = component$<ColorPickerProps>(
     showInput = true,
     opacity,
   }) => {
-    const height = 150;
-    const width = height - 25;
-    const maxHue = height - 2;
+    const store = useStore(() => pickerState(value));
 
-    const hsvColor = rgbToHsv(hexToRgba(value));
-    const store = useStore({
-      hue: {
-        position: hsvColor.h * maxHue,
-        color: rgbToHex(hsvToRgb({ h: hsvColor.h, s: 1, v: 1 })),
-      },
-      opacity: {
-        position: hsvColor.a !== undefined ? (1 - hsvColor.a) * maxHue : 0,
-      },
-      bPosition: (1 - hsvColor.v) * maxHue,
-      sPosition: hsvColor.s * width,
-      value: value,
+    useTask$(({ track }) => {
+      const next = track(() => value);
+      // A parent echoing a drag must not reset the hue of a gray color.
+      if (next !== store.value) Object.assign(store, pickerState(next));
     });
 
     const setColor = $(async (color: string) => {
       if (!/^#[0-9a-f]{0,8}$/i.test(color)) return;
       const hsv = rgbToHsv(hexToRgba(color));
       store.hue.position = hsv.h * maxHue;
+      store.opacity.position = (1 - (hsv.a ?? 1)) * maxHue;
       store.hue.color = rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1, a: hsv.a }));
       store.sPosition = hsv.s * width;
       store.bPosition = (1 - hsv.v) * maxHue;
