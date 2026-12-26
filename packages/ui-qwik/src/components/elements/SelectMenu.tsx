@@ -1,4 +1,5 @@
 import {
+  $,
   component$,
   Fragment,
   PropsOf,
@@ -102,18 +103,21 @@ export const SelectMenu = component$<SelectMenuProps>(
                 'lum-bg-lum-accent/80 hover:lum-bg-lum-accent/100':
                   i === selectedIndex,
               }}
-              onClick$={(e, el) => {
-                // blur the button to remove focus and close the dropdown
-                el.blur();
-
-                // set the value of the select element
-                const select = selectRef.value;
-                if (select) {
-                  select.value = value.toString();
-                  select.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-                selectValue.value = value.toString();
-              }}
+              onClick$={[
+                btnProps?.onClick$,
+                $((event, button) => {
+                  if (event.defaultPrevented) return;
+                  button.blur();
+                  const select = selectRef.value;
+                  if (select) {
+                    select.value = value.toString();
+                    select.dispatchEvent(
+                      new Event('change', { bubbles: true })
+                    );
+                  }
+                  selectValue.value = value.toString();
+                }),
+              ]}
             >
               <Slot key={i} name={`before-${value}`} />
               {!custom && <>{name}</>}
