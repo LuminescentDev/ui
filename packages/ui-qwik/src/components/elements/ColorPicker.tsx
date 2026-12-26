@@ -199,7 +199,7 @@ export const ColorPicker = component$<ColorPickerProps>(
         }}
         id={id}
         onInput$={async (e, el) => {
-          if (!el.dataset.value) return;
+          if (e.target !== el || !el.dataset.value) return;
           await setColor(el.dataset.value);
         }}
       >
@@ -264,6 +264,22 @@ export const ColorPicker = component$<ColorPickerProps>(
               backgroundPosition: '0 0, 4px 0, 4px -4px, 0 4px',
             }}
           >
+            <input
+              type="range"
+              dir="rtl"
+              class="peer sr-only"
+              aria-label="Opacity"
+              min={0}
+              max={100}
+              value={Math.round((hexToRgba(store.value).a ?? 1) * 100)}
+              onInput$={async (_, input) => {
+                const a = input.valueAsNumber / 100;
+                store.opacity.position = (1 - a) * maxHue;
+                store.value = rgbToHex({ ...hexToRgba(store.value), a });
+                await onInput$?.(store.value);
+              }}
+            />
+            <span class="peer-focus-visible:outline-lum-accent pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4" />
             <div
               class="alsolute inset-0 h-2 w-full rounded-md border border-gray-700"
               style={{
@@ -319,6 +335,7 @@ export const ColorPicker = component$<ColorPickerProps>(
                   'rounded-t-none border-t-0': preview == 'top',
                   'rounded-b-none border-b-0': preview == 'bottom',
                 }}
+                aria-label="Hex color"
                 value={store.value}
                 style={
                   preview == 'full'
@@ -338,14 +355,17 @@ export const ColorPicker = component$<ColorPickerProps>(
             </div>
           )}
           {colors.map((color, i) => {
+            const selected = color.toLowerCase() === store.value.toLowerCase();
             return (
               <button
                 type="button"
                 key={i}
                 name={color}
+                aria-label={`Select ${color}`}
+                aria-pressed={selected}
                 class={{
                   'lum-btn lum-bg h-[1.6rem] w-[1.6rem] rounded-sm p-0 hover:brightness-150': true,
-                  'border-lum-accent': color === store.value,
+                  'border-lum-accent': selected,
                 }}
                 style={{
                   '--bg-color': color,
@@ -360,6 +380,7 @@ export const ColorPicker = component$<ColorPickerProps>(
             type="button"
             class="lum-btn h-[1.6rem] w-[1.6rem] rounded-sm p-0.5"
             name="Randomize"
+            aria-label="Randomize color"
             onClick$={async () => {
               const color = `#${Math.floor(Math.random() * 16777215).toString(16)}`;
               await setColor(color);
