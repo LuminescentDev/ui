@@ -11,11 +11,13 @@ import { fmt, lint } from '../../vite.lint';
 import { strict } from 'oxlint-plugin-qwik';
 
 type PkgDep = Record<string, string>;
-const { dependencies = {}, devDependencies = {} } = pkg as unknown as {
-  dependencies: PkgDep;
+const {
+  dependencies = {},
+  devDependencies,
+}: {
+  dependencies?: PkgDep;
   devDependencies: PkgDep;
-  [key: string]: unknown;
-};
+} = pkg;
 errorOnDuplicatesPkgDeps(devDependencies, dependencies);
 
 const qwikDeps = [
