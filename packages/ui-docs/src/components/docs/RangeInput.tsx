@@ -17,15 +17,15 @@ export const RangeInput = component$(({ id }: { id: string }) => {
         </h2>
       </Anchor>
       <div>
-        <Label for="range-input" label="Range Input">
-          <RangeInputEl id="range-input" />
+        <Label for="range-field" label="Range Input">
+          <RangeInputEl id="range-field" />
         </Label>
       </div>
       <textarea
         class="lum-input h-32"
         value={`
-<Label for="range-input" label="Range Input">
-  <RangeInput id="range-input" />
+<Label for="range-field" label="Range Input">
+  <RangeInput id="range-field" />
 </Label>`}
       />
     </div>
