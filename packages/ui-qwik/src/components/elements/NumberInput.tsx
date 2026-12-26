@@ -31,7 +31,14 @@ type NumberInputProps = BaseNumberInputProps &
   );
 
 function stepInput(input: HTMLInputElement | null, direction: number) {
-  if (!input || input.disabled || input.readOnly || !direction) return;
+  if (
+    !input ||
+    input.disabled ||
+    input.readOnly ||
+    input.step === 'any' ||
+    !direction
+  )
+    return;
   const previous = input.value;
   if (direction > 0) input.stepUp();
   else input.stepDown();

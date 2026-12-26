@@ -27,3 +27,10 @@ it('uses the initial uncontrolled value for the bounds', () => {
   expect(html).toContain('value="2"');
   expect(html).toMatch(/<button[^>]*data-action="increment"[^>]*disabled/);
 });
+
+it('does not treat an empty initial field as zero at a bound', () => {
+  const html = renderToStaticMarkup(
+    <NumberInput input defaultValue="" min={0} />
+  );
+  expect(html).not.toMatch(/<button[^>]*disabled/);
+});

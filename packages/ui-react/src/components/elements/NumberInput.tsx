@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { getClasses } from '../functions';
 
@@ -19,7 +20,14 @@ export interface NumberInputProps extends Omit<
 }
 
 function stepInput(input: HTMLInputElement | null, direction: number) {
-  if (!input || input.disabled || input.readOnly || !direction) return;
+  if (
+    !input ||
+    input.disabled ||
+    input.readOnly ||
+    input.step === 'any' ||
+    !direction
+  )
+    return;
   const previous = input.value;
   if (direction > 0) input.stepUp();
   else input.stepDown();
@@ -42,8 +50,14 @@ export function NumberInput({
 }: NumberInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [internalValue, setInternalValue] = useState(() =>
-    Number(defaultValue)
+    defaultValue === '' ? NaN : Number(defaultValue)
   );
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || value !== undefined) return;
+    return onFormReset(field.form, () => setInternalValue(field.valueAsNumber));
+  }, [input, props.form, value]);
+
   const currentValue = value ?? internalValue;
   const disabled = props.disabled || props.readOnly || btnProps?.disabled;
 
