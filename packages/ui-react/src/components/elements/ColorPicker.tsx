@@ -67,6 +67,8 @@ export function ColorPicker({
   const [sPos, setSPos] = useState(hsvColor.s * width);
 
   useEffect(() => {
+    // A parent echoing our RGB value cannot restore the hue of black or gray.
+    if (value === colorValue) return;
     setColorValue(value);
     const hsv = rgbToHsv(hexToRgba(value));
     setHuePos(hsv.h * maxHue);
