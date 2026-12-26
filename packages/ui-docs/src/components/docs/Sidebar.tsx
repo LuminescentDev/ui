@@ -7,9 +7,8 @@ import {
 } from '@luminescent/ui-qwik';
 
 interface sidebarOptions {
-  fixed?: boolean;
+  right?: boolean;
   floating?: boolean;
-  nohamburger?: boolean;
   dropdownOpen?: boolean;
 }
 
@@ -31,8 +30,17 @@ export const Sidebar = component$(({ id }: { id: string }) => {
       >
         floating
       </Toggle>
-      <div class="lum-card h-150 p-0">
-        <SidebarEl floating={store.floating}>
+      <Toggle
+        id="sidebar-right"
+        onChange$={(e, element) => (store.right = element.checked)}
+      >
+        position="right"
+      </Toggle>
+      <div class="lum-card h-150 overflow-auto p-0">
+        <SidebarEl
+          floating={store.floating}
+          position={store.right ? 'right' : 'left'}
+        >
           <h3 q:slot="title" class="text-lg font-bold">
             Sidebar
           </h3>
@@ -83,7 +91,7 @@ export const Sidebar = component$(({ id }: { id: string }) => {
       <textarea
         class="lum-input h-32"
         value={`
-<Sidebar${store.floating ? ' floating' : ''}>
+<Sidebar${store.floating ? ' floating' : ''}${store.right ? ' position="right"' : ''}>
   <h3 q:slot="title" class="text-lg font-bold">
     Sidebar
   </h3>

@@ -10,6 +10,19 @@ Use `innerProps`, `panelProps`, and `mobileNavProps` to customize the main bar,
 hamburger panel, and mobile bar. `floating`, `fixed`, `noblur`, `nohamburger`, and
 `nodismiss` control the layout and behavior.
 
+## Sidebar
+
+`Sidebar` stays visible on large screens and scrolls when its content exceeds
+the viewport. The default sidebar sits flush against the left edge. Use
+`floating` for a rounded panel with a margin and `position="right"` for the
+right edge. Place the panel after the main content in a flex row for that layout.
+
+```tsx
+<Sidebar floating position="right" title="Settings" aria-label="Settings">
+  <a href="#theme">Theme</a>
+</Sidebar>
+```
+
 ## Tabs
 
 Set `permanent: true` on a tab to hide its delete button. `tabProps` customizes
