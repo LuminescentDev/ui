@@ -15,15 +15,6 @@ export const Purpur = component$<IconProps>(({ size, ...props }) => {
       height={size}
       {...props}
     >
-      <defs>
-        <path
-          id="purpur"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.68"
-          d="m264 41.95 8-4v8l-8 4v-8Z"
-        />
-      </defs>
       <path fill="none" d="M0 0h24v24H0z" />
       <path
         fill="none"
