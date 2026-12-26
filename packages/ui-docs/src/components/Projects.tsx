@@ -119,6 +119,7 @@ export default component$(() => {
                 <div
                   class={{
                     'group lum-card lum-bg-gray-900/30 absolute inset-0 z-10 h-full w-full gap-2 p-2 opacity-0 backdrop-blur-md transition duration-300 ease-out focus-within:opacity-100 hover:opacity-100 hover:duration-75': true,
+                    '[@media(hover:none)]:static [@media(hover:none)]:h-auto [@media(hover:none)]:opacity-100': true,
                   }}
                 >
                   {project.buttons.map((button, i) => (
@@ -129,6 +130,7 @@ export default component$(() => {
                       draggable={false}
                       class={{
                         'lum-btn rounded-lum-2 lum-bg-transparent pointer-events-none flex h-full w-full flex-col items-center justify-center gap-2 fill-current transition-all group-hover:pointer-events-auto': true,
+                        '[@media(hover:none)]:pointer-events-auto [@media(hover:none)]:h-auto [@media(hover:none)]:flex-row [@media(hover:none)]:px-1 [@media(hover:none)]:text-sm': true,
                         [project.btnClass]: project.btnClass,
                       }}
                     >
