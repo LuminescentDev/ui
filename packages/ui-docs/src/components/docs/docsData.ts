@@ -523,12 +523,12 @@ const catalog: ExampleSource[] = [
         description: 'Sidebar navigation items and links',
       },
     ],
-    qwikCode: `<Sidebar floating>
+    qwikCode: `<Sidebar aria-label="Navigation">
   <h3 q:slot="title" class="text-lg font-bold">Navigation</h3>
   <a class="lum-btn lum-bg-transparent" href="#link1">Link 1</a>
   <a class="lum-btn lum-bg-transparent" href="#link2">Link 2</a>
 </Sidebar>`,
-    reactCode: `<Sidebar floating title="Navigation">
+    reactCode: `<Sidebar title="Navigation" aria-label="Navigation">
   <a className="lum-btn lum-bg-transparent" href="#link1">Link 1</a>
   <a className="lum-btn lum-bg-transparent" href="#link2">Link 2</a>
 </Sidebar>`,
