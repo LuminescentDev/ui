@@ -23,6 +23,45 @@ export interface SelectMenuProps extends Omit<DropdownProps, 'onChange'> {
   renderOption?: (value: string | number) => React.ReactNode;
 }
 
+function focusOption(event: React.KeyboardEvent<HTMLButtonElement>) {
+  const button = event.currentTarget;
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const { key } = event;
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
+
+  const panel = button.parentElement;
+  if (!panel) return;
+  event.preventDefault();
+  const direction =
+    key === 'ArrowUp' || key === 'End'
+      ? 'previousElementSibling'
+      : 'nextElementSibling';
+  let option =
+    key === 'Home'
+      ? panel.firstElementChild
+      : key === 'End'
+        ? panel.lastElementChild
+        : button[direction];
+  while (option) {
+    if (
+      option.matches(
+        'button[role="option"]:not([disabled]):not([hidden]):not([inert]):not([aria-hidden="true"]):not([aria-disabled="true"])'
+      )
+    ) {
+      (option as HTMLButtonElement).focus();
+      return;
+    }
+    option = option[direction];
+  }
+}
+
 export function SelectMenu({
   customDropdownButton,
   customDropdown,
@@ -93,6 +132,10 @@ export function SelectMenu({
           key={i}
           {...btnProps}
           type="button"
+          onKeyDown={(event) => {
+            btnProps?.onKeyDown?.(event);
+            focusOption(event);
+          }}
           role="option"
           aria-selected={selectValue.toString() === value.toString()}
           data-dismiss-dropdown="true"

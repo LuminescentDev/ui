@@ -66,6 +66,7 @@ export function Dropdown({
     >
       {outerContent}
       <DropdownButton
+        aria-haspopup={panelProps?.role === 'listbox' ? 'listbox' : 'true'}
         {...props}
         ref={triggerRef}
         id={props.id ? `${props.id}-dropdown` : undefined}
