@@ -131,29 +131,19 @@ export default component$(() => {
               </div>
             )}
 
-            <div class="mt-4">
-              <h3 class="mb-1 text-sm font-semibold text-white">
-                Qwik Usage Example
-              </h3>
-              <textarea
-                class="lum-input h-32 w-full font-mono text-xs"
-                value={doc.qwikCode}
-                readOnly
-              />
-            </div>
-
-            {doc.reactCode && (
-              <div class="mt-4">
+            {(['Qwik', 'React'] as const).map((framework) => (
+              <div key={framework} class="mt-4">
                 <h3 class="mb-1 text-sm font-semibold text-white">
-                  React Usage Example
+                  {framework} Usage Example
                 </h3>
                 <textarea
-                  class="lum-input h-32 w-full font-mono text-xs"
-                  value={doc.reactCode}
+                  aria-label={`${doc.name} ${framework} example`}
+                  class="lum-input h-56 w-full font-mono text-xs"
+                  value={framework === 'Qwik' ? doc.qwikCode : doc.reactCode}
                   readOnly
                 />
               </div>
-            )}
+            ))}
           </div>
         ))}
       </div>
