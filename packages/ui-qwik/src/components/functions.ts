@@ -1,18 +1,39 @@
 import { ClassList } from '@qwik.dev/core';
 
+const pending = new WeakMap<
+  HTMLElement,
+  { x: number; y: number; frame: number }
+>();
+
 export const Hoverable = {
   onMouseMove$: (e: MouseEvent, el: HTMLElement) => {
-    const rect = el.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const { clientX, clientY } = e;
+    const previous = pending.get(el);
+    if (previous) {
+      previous.x = clientX;
+      previous.y = clientY;
+      return;
+    }
 
-    const rotateX = (mouseY / rect.height - 0.5) * -10;
-    const rotateY = (mouseX / rect.width - 0.5) * 10;
-
-    el.style.transition = 'transform 0.05s ease-out';
-    el.style.transform = `perspective(500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    const point = { x: clientX, y: clientY, frame: 0 };
+    pending.set(el, point);
+    point.frame = requestAnimationFrame(() => {
+      pending.delete(el);
+      if (!el.isConnected) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const rotateX = ((point.y - rect.top) / rect.height - 0.5) * -10;
+      const rotateY = ((point.x - rect.left) / rect.width - 0.5) * 10;
+      el.style.transition = 'transform 0.05s ease-out';
+      el.style.transform = `perspective(500px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
   },
   onMouseLeave$: (_e: MouseEvent, el: HTMLElement) => {
+    const point = pending.get(el);
+    if (point) {
+      cancelAnimationFrame(point.frame);
+      pending.delete(el);
+    }
     el.style.transition = 'transform 0.3s ease-out';
     el.style.transform = 'perspective(500px) rotateX(0deg) rotateY(0deg)';
   },
