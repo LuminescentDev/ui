@@ -3,17 +3,17 @@ import type { DocumentHead } from '@qwik.dev/router';
 import { generateLlmsTxt, componentDocs } from '~/components/docs/docsData';
 import { Anchor, ButtonContainer } from '@luminescent/ui-qwik';
 
+import { createDocSearch } from './search';
+
+const searchDocs = createDocSearch(componentDocs);
+
 export default component$(() => {
   const copied = useSignal(false);
   const search = useSignal('');
   const llmsText = generateLlmsTxt();
 
-  const filteredDocs = componentDocs.filter(
-    (item) =>
-      item.name.toLowerCase().includes(search.value.toLowerCase()) ||
-      item.description.toLowerCase().includes(search.value.toLowerCase()) ||
-      item.id.toLowerCase().includes(search.value.toLowerCase())
-  );
+  const field = useSignal<HTMLInputElement>();
+  const filteredDocs = searchDocs(search.value);
 
   return (
     <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-24">
@@ -54,16 +54,42 @@ export default component$(() => {
         </ButtonContainer>
       </div>
 
-      <div class="lum-card p-4">
-        <input
-          type="text"
-          class="lum-input w-full"
-          placeholder="Filter AI component documentation..."
-          onInput$={(e, el) => (search.value = el.value)}
-        />
+      <div class="lum-card p-4" role="search">
+        <label for="docs-search" class="font-semibold">
+          Search the component reference
+        </label>
+        <div class="flex items-center gap-2">
+          <input
+            ref={field}
+            id="docs-search"
+            type="search"
+            aria-controls="docs-results"
+            class="lum-input min-w-0 flex-1"
+            placeholder="Search components, props, slots and examples"
+            value={search.value}
+            onInput$={(_, el) => (search.value = el.value)}
+          />
+          {search.value && (
+            <button
+              type="button"
+              class="lum-btn lum-bg-transparent"
+              onClick$={() => {
+                search.value = '';
+                field.value?.focus();
+              }}
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+        <p role="status" class="text-lum-text-secondary text-sm">
+          {filteredDocs.length
+            ? `${filteredDocs.length} of ${componentDocs.length} components`
+            : 'No matches. Try a component name, a prop or fewer words.'}
+        </p>
       </div>
 
-      <div class="flex flex-col gap-6">
+      <div id="docs-results" class="flex flex-col gap-6">
         {filteredDocs.map((doc) => (
           <div key={doc.id} class="lum-card p-6">
             <Anchor id={doc.id}>
