@@ -17,7 +17,7 @@ After authenticating with Cloudflare, run `pnpm run deploy` from the repository 
 
 ### Configuration
 
-The Worker entry point is `packages/ui-docs/dist/_worker.js`. Wrangler serves the remaining files in `packages/ui-docs/dist` through the `ASSET` binding.
+The Worker entry point is `packages/ui-docs/dist/_worker.js`. Wrangler serves the remaining files in `packages/ui-docs/dist` through the `ASSETS` binding.
 
 After changing bindings in the root `wrangler.jsonc`, run `pnpm --dir packages/ui-docs run cf-typegen` to regenerate `worker-configuration.d.ts`.
 
