@@ -4,6 +4,7 @@ export * from './ButtonContainer';
 export * from './ColorPicker';
 export * from './Dropdown';
 export * from './DropdownButton';
+export * from './IconsLogos';
 export * from './Label';
 export * from './Nav';
 export * from './NumberInput';

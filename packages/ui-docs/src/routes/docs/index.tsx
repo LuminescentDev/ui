@@ -68,6 +68,9 @@ export default component$(() => {
         <a class="lum-btn lum-bg-transparent" href="#number-input">
           Number Input
         </a>
+        <a class="lum-btn lum-bg-transparent" href="#range-input">
+          Range Input
+        </a>
         <a class="lum-btn lum-bg-transparent" href="#select-menu">
           Select Menu
         </a>
@@ -120,6 +123,7 @@ export default component$(() => {
         <Docs.Sidebar id="sidebar" />
         <Docs.Tabs id="tabs" />
         <Docs.Toggle id="toggle" />
+        <Docs.IconsLogos id="icons-logos" />
       </section>
       <Sidebar
         class={{

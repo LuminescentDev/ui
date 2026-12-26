@@ -56,6 +56,9 @@ export default component$(() => {
         <a class="lum-btn lum-bg-transparent" href="#number-input">
           Number Input
         </a>
+        <a class="lum-btn lum-bg-transparent" href="#range-input">
+          Range Input
+        </a>
         <a class="lum-btn lum-bg-transparent" href="#select-menu">
           Select Menu
         </a>
@@ -68,7 +71,10 @@ export default component$(() => {
         <a class="lum-btn lum-bg-transparent" href="#toggle">
           Toggle
         </a>
-        <a class="lum-btn lum-bg-transparent" href="#icons-logos">
+        <a
+          class="lum-btn lum-bg-transparent"
+          href="https://ui.luminescent.dev/docs/#icons-logos"
+        >
           Icons & Logos
         </a>
       </Sidebar>
