@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { Dropdown } from './Dropdown';
 import type { DropdownProps } from './Dropdown';
 import { getClasses } from '../functions';
@@ -42,12 +43,12 @@ export function SelectMenu({
   ...props
 }: SelectMenuProps) {
   const isCustomButton = customDropdownButton || customDropdown;
-  const [internalValue, setSelectValue] = useState(() =>
-    String(
-      defaultValue ?? selectProps?.defaultValue ?? values?.[0]?.value ?? ''
-    )
+  const initialValue = String(
+    defaultValue ?? selectProps?.defaultValue ?? values?.[0]?.value ?? ''
   );
-  const requested = String(props.value ?? selectProps?.value ?? internalValue);
+  const [internalValue, setSelectValue] = useState(initialValue);
+  const controlledValue = props.value ?? selectProps?.value;
+  const requested = String(controlledValue ?? internalValue);
   const selectedIndex = Math.max(
     0,
     values?.findIndex((v) => String(v.value) === requested) ?? -1
@@ -57,10 +58,25 @@ export function SelectMenu({
   const selectRef = useRef<HTMLSelectElement>(null);
   const disabled = props.disabled || selectProps?.disabled;
 
+  const resetValue = controlledValue === undefined ? initialValue : selectValue;
+  const hasValues = !!values;
+  useEffect(() => {
+    const select = selectRef.current;
+    if (!select) return;
+    return onFormReset(select.form, () => {
+      select.value = resetValue;
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+      setSelectValue(select.value);
+    });
+  }, [hasValues, props.form, selectProps?.form, resetValue]);
+
   const dropdownLabel = (
     <>
       {dropdownBefore}
-      {(isCustomButton || !selected?.name || selected?.custom) && children}
+      {(isCustomButton ||
+        (!selected?.name && selected?.name !== 0) ||
+        selected?.custom) &&
+        children}
       {!isCustomButton && !selected?.custom && selected?.name}
       {dropdownAfter}
     </>

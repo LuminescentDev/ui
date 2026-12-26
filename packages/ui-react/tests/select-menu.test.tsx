@@ -46,3 +46,14 @@ it('marks only one option when native values stringify identically', () => {
   );
   expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
 });
+
+it('renders a numeric zero label without appending the fallback', () => {
+  const html = renderToStaticMarkup(
+    <SelectMenu values={[{ name: 0, value: 0 }]}>Fallback</SelectMenu>
+  );
+  expect(html).not.toContain('Fallback');
+  const empty = renderToStaticMarkup(
+    <SelectMenu values={[{ name: '', value: 0 }]}>Fallback</SelectMenu>
+  );
+  expect(empty).toContain('Fallback');
+});
