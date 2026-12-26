@@ -11,7 +11,7 @@ const makeRegex = (dep: string) => new RegExp(`^${dep}(/.*)?$`);
 const excludeAll = (obj: Record<string, unknown>) =>
   Object.keys(obj).map(makeRegex);
 
-export default defineConfig((): UserConfig => {
+export default defineConfig(({ mode }): UserConfig => {
   return {
     staged: {
       '*': 'vp check --fix',
@@ -46,6 +46,11 @@ export default defineConfig((): UserConfig => {
         ],
       },
     },
-    plugins: lazyPlugins(() => [qwikVite(), qwikRouter(), tailwindcss()]),
+    // Only the playground needs router entries and Tailwind.
+    plugins: lazyPlugins(() => [
+      qwikVite(),
+      mode !== 'lib' && qwikRouter(),
+      mode !== 'lib' && tailwindcss(),
+    ]),
   };
 });
