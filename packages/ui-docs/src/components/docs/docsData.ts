@@ -18,10 +18,15 @@ export interface ComponentDocEntry {
   props?: ComponentPropDoc[];
   slots?: ComponentSlotDoc[];
   qwikCode: string;
-  reactCode?: string;
+  reactCode: string;
 }
 
-export const componentDocs: ComponentDocEntry[] = [
+interface ExampleSource extends ComponentDocEntry {
+  qwikSetup?: string;
+  reactSetup?: string;
+}
+
+const catalog: ExampleSource[] = [
   {
     id: 'classes',
     name: 'LumClasses',
@@ -29,10 +34,10 @@ export const componentDocs: ComponentDocEntry[] = [
     description:
       'Core Luminescent UI CSS classes and design tokens built on Tailwind CSS v4.',
     qwikCode: `<div class="lum-card lum-bg-lum-card-bg rounded-lum p-4">
-  <p class="lum-text-secondary text-sm">Design System Token Example</p>
+  <p class="text-lum-text-secondary text-sm">Design System Token Example</p>
 </div>`,
     reactCode: `<div className="lum-card lum-bg-lum-card-bg rounded-lum p-4">
-  <p className="lum-text-secondary text-sm">Design System Token Example</p>
+  <p className="text-lum-text-secondary text-sm">Design System Token Example</p>
 </div>`,
   },
   {
@@ -41,10 +46,10 @@ export const componentDocs: ComponentDocEntry[] = [
     category: 'Tailwind Components',
     description:
       'Luminescent UI button utility classes providing consistent button variants, hover states, and padding options.',
-    qwikCode: `<button class="lum-btn lum-bg-blue rounded-lum-2 p-2">
+    qwikCode: `<button type="button" class="lum-btn lum-bg-blue-600 rounded-lum-2 p-2">
   Click Me
 </button>`,
-    reactCode: `<button className="lum-btn lum-bg-blue rounded-lum-2 p-2">
+    reactCode: `<button type="button" className="lum-btn lum-bg-blue-600 rounded-lum-2 p-2">
   Click Me
 </button>`,
   },
@@ -69,8 +74,8 @@ export const componentDocs: ComponentDocEntry[] = [
     category: 'Tailwind Components',
     description:
       'Styled form inputs, textareas, and select menus with unified focus rings and background colors.',
-    qwikCode: `<input class="lum-input" placeholder="Enter text..." />`,
-    reactCode: `<input className="lum-input" placeholder="Enter text..." />`,
+    qwikCode: `<input class="lum-input" aria-label="Search" placeholder="Search" />`,
+    reactCode: `<input className="lum-input" aria-label="Search" placeholder="Search" />`,
   },
   {
     id: 'anchor',
@@ -88,6 +93,9 @@ export const componentDocs: ComponentDocEntry[] = [
     qwikCode: `<Anchor id="my-section">
   <h2 id="my-section" class="text-2xl font-bold">My Section Title</h2>
 </Anchor>`,
+    reactCode: `<Anchor id="my-section">
+  <h2 id="my-section" className="text-2xl font-bold">My Section Title</h2>
+</Anchor>`,
   },
   {
     id: 'button-container',
@@ -97,18 +105,18 @@ export const componentDocs: ComponentDocEntry[] = [
       'Flex container for grouping interactive buttons and links with consistent spacing, rounding, and hover styles.',
     props: [
       {
-        name: 'class',
+        name: 'class / className',
         type: 'ClassList | string',
         description: 'Additional CSS class list for custom positioning',
       },
     ],
     qwikCode: `<ButtonContainer>
-  <button class="lum-btn lum-bg-transparent">Button 1</button>
-  <button class="lum-btn lum-bg-transparent">Button 2</button>
+  <button type="button" class="lum-btn lum-bg-transparent">Button 1</button>
+  <button type="button" class="lum-btn lum-bg-transparent">Button 2</button>
 </ButtonContainer>`,
     reactCode: `<ButtonContainer>
-  <button className="lum-btn lum-bg-transparent">Button 1</button>
-  <button className="lum-btn lum-bg-transparent">Button 2</button>
+  <button type="button" className="lum-btn lum-bg-transparent">Button 1</button>
+  <button type="button" className="lum-btn lum-bg-transparent">Button 2</button>
 </ButtonContainer>`,
   },
   {
@@ -116,7 +124,7 @@ export const componentDocs: ComponentDocEntry[] = [
     name: 'ColorPicker',
     category: 'Qwik / React Components',
     description:
-      'Interactive color picker component supporting HEX, HSL, RGB, and opacity controls.',
+      'Choose a hex color with optional alpha using the hue and saturation controls.',
     props: [
       {
         name: 'value',
@@ -124,15 +132,24 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Current color string (e.g. #3b82f6)',
       },
       {
-        name: 'onChange$',
-        type: 'QRL<(color: string) => void>',
-        description: 'Color change callback',
+        name: 'onInput$ / onInput',
+        type: '(color: string) => void',
+        description: 'Receive the selected hex color',
+      },
+      {
+        name: 'opacity',
+        type: 'boolean',
+        default: 'false',
+        description: 'Include the alpha channel',
       },
     ],
+    qwikSetup: "const color = useSignal('#3b82f6');",
+    reactSetup: "const [color, setColor] = useState('#3b82f6');",
     qwikCode: `<ColorPicker
   value={color.value}
-  onChange$={(newColor) => (color.value = newColor)}
+  onInput$={(next) => (color.value = next)}
 />`,
+    reactCode: `<ColorPicker value={color} onInput={setColor} />`,
   },
   {
     id: 'dropdown',
@@ -149,7 +166,6 @@ export const componentDocs: ComponentDocEntry[] = [
       {
         name: 'align',
         type: "'left' | 'right' | 'center'",
-        default: "'left'",
         description: 'Alignment of the dropdown panel relative to trigger',
       },
       {
@@ -182,12 +198,12 @@ export const componentDocs: ComponentDocEntry[] = [
     ],
     qwikCode: `<Dropdown id="demo-dropdown" align="left">
   <span q:slot="dropdown">Open Dropdown</span>
-  <button class="lum-btn lum-bg-transparent rounded-lum-1">Option 1</button>
-  <button class="lum-btn lum-bg-transparent rounded-lum-1">Option 2</button>
+  <button type="button" class="lum-btn lum-bg-transparent rounded-lum-1">Option 1</button>
+  <button type="button" class="lum-btn lum-bg-transparent rounded-lum-1">Option 2</button>
 </Dropdown>`,
-    reactCode: `<Dropdown id="demo-dropdown" align="left" mobile={<span>Open Dropdown</span>}>
-  <button className="lum-btn lum-bg-transparent rounded-lum-1">Option 1</button>
-  <button className="lum-btn lum-bg-transparent rounded-lum-1">Option 2</button>
+    reactCode: `<Dropdown id="demo-dropdown" align="left" dropdown={<span>Open Dropdown</span>}>
+  <button type="button" className="lum-btn lum-bg-transparent rounded-lum-1">Option 1</button>
+  <button type="button" className="lum-btn lum-bg-transparent rounded-lum-1">Option 2</button>
 </Dropdown>`,
   },
   {
@@ -208,9 +224,17 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Enables hover mode styling',
       },
     ],
+    qwikSetup: 'const opened = useSignal(false);',
+    reactSetup: 'const [opened, setOpened] = useState(false);',
     qwikCode: `<DropdownButton
   opened={opened.value}
   onClick$={() => (opened.value = !opened.value)}
+>
+  Dropdown Trigger
+</DropdownButton>`,
+    reactCode: `<DropdownButton
+  opened={opened}
+  onClick={() => setOpened((current) => !current)}
 >
   Dropdown Trigger
 </DropdownButton>`,
@@ -223,18 +247,21 @@ export const componentDocs: ComponentDocEntry[] = [
       'Form field wrapper component providing accessible labels and consistent spacing.',
     props: [
       {
-        name: 'for',
+        name: 'for / htmlFor',
         type: 'string',
         description: 'Target input element ID',
       },
       {
         name: 'label',
-        type: 'string',
+        type: 'string / ReactNode',
         description: 'Label text to display',
       },
     ],
     qwikCode: `<Label for="my-input" label="Username">
   <input id="my-input" class="lum-input" />
+</Label>`,
+    reactCode: `<Label htmlFor="my-input" label="Username">
+  <input id="my-input" className="lum-input" />
 </Label>`,
   },
   {
@@ -287,7 +314,7 @@ export const componentDocs: ComponentDocEntry[] = [
       },
       {
         name: 'center',
-        description: 'Center navigation items (hidden on mobile by default)',
+        description: 'Center navigation items',
       },
       {
         name: 'end',
@@ -307,15 +334,15 @@ export const componentDocs: ComponentDocEntry[] = [
     qwikCode: `<Nav floating>
   <a q:slot="start" href="/" class="lum-btn lum-bg-transparent">Brand</a>
   <a q:slot="end" href="/docs" class="lum-btn lum-bg-transparent">Docs</a>
-  <button q:slot="hamburger" class="lum-btn lum-bg-transparent">Hamburger Menu Item</button>
-  <button q:slot="mobile" class="lum-btn lum-bg-transparent">Mobile Bar Item</button>
+  <button type="button" q:slot="hamburger" class="lum-btn lum-bg-transparent">Hamburger Menu Item</button>
+  <button type="button" q:slot="mobile" class="lum-btn lum-bg-transparent">Mobile Bar Item</button>
 </Nav>`,
     reactCode: `<Nav
   floating
   start={<a href="/" className="lum-btn lum-bg-transparent">Brand</a>}
   end={<a href="/docs" className="lum-btn lum-bg-transparent">Docs</a>}
-  hamburger={<button className="lum-btn lum-bg-transparent">Hamburger Item</button>}
-  mobile={<button className="lum-btn lum-bg-transparent">Mobile Item</button>}
+  hamburger={<button type="button" className="lum-btn lum-bg-transparent">Hamburger Item</button>}
+  mobile={<button type="button" className="lum-btn lum-bg-transparent">Mobile Item</button>}
 />`,
   },
   {
@@ -347,16 +374,34 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Step increment value',
       },
       {
-        name: 'onChange$',
-        type: 'QRL<(val: number) => void>',
-        description: 'Value change handler',
+        name: 'input',
+        type: 'boolean',
+        default: 'false',
+        description: 'Show an editable field between the step buttons',
+      },
+      {
+        name: 'onInput$ / onInput',
+        type: 'Input event handler',
+        description: 'Read the numeric value from the field when it changes',
       },
     ],
+    qwikSetup: 'const count = useSignal(1);',
+    reactSetup: 'const [count, setCount] = useState(1);',
     qwikCode: `<NumberInput
+  input
+  aria-label="Quantity"
   value={count.value}
   min={0}
   max={10}
-  onChange$={(val) => (count.value = val)}
+  onInput$={(_, el) => (count.value = Number(el.value))}
+/>`,
+    reactCode: `<NumberInput
+  input
+  aria-label="Quantity"
+  value={count}
+  min={0}
+  max={10}
+  onInput={(event) => setCount(Number(event.currentTarget.value))}
 />`,
   },
   {
@@ -381,16 +426,26 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Maximum slider value',
       },
       {
-        name: 'onChange$',
-        type: 'QRL<(val: number) => void>',
-        description: 'Slider value change handler',
+        name: 'onInput$ / onInput',
+        type: 'Input event handler',
+        description: 'Read the slider value as the thumb moves',
       },
     ],
+    qwikSetup: 'const volume = useSignal(50);',
+    reactSetup: 'const [volume, setVolume] = useState(50);',
     qwikCode: `<RangeInput
-  value={slider.value}
+  aria-label="Volume"
+  value={volume.value}
   min={0}
   max={100}
-  onChange$={(val) => (slider.value = val)}
+  onInput$={(_, el) => (volume.value = el.valueAsNumber)}
+/>`,
+    reactCode: `<RangeInput
+  aria-label="Volume"
+  value={volume}
+  min={0}
+  max={100}
+  onInput={(event) => setVolume(event.currentTarget.valueAsNumber)}
 />`,
   },
   {
@@ -402,13 +457,18 @@ export const componentDocs: ComponentDocEntry[] = [
     props: [
       {
         name: 'values',
-        type: 'SelectMenuValue[]',
-        description: 'Array of option items ({ name: string, value: string })',
+        type: 'Array<{ name: string, value: string | number }>',
+        description: 'Options to display in the menu',
       },
       {
         name: 'value',
-        type: 'string',
+        type: 'string | number',
         description: 'Currently selected option value',
+      },
+      {
+        name: 'onChange$ / onChange',
+        type: 'Select change handler',
+        description: 'Read the new selection from the native select',
       },
       {
         name: 'align',
@@ -416,25 +476,41 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Alignment of the select menu dropdown panel',
       },
     ],
+    qwikSetup: "const selected = useSignal('1');",
+    reactSetup: "const [selected, setSelected] = useState('1');",
     qwikCode: `<SelectMenu
   values={[
     { name: 'Option 1', value: '1' },
     { name: 'Option 2', value: '2' },
   ]}
-  value="1"
-  onChange$={(e, el) => (selected.value = el.value)}
+  value={selected.value}
+  onChange$={(_, el) => (selected.value = el.value)}
+/>`,
+    reactCode: `<SelectMenu
+  values={[
+    { name: 'Option 1', value: '1' },
+    { name: 'Option 2', value: '2' },
+  ]}
+  value={selected}
+  onChange={(event) => setSelected(event.currentTarget.value)}
 />`,
   },
   {
     id: 'sidebar',
     name: 'Sidebar',
     category: 'Qwik / React Components',
-    description: 'Responsive collapsible sidebar layout component.',
+    description: 'Sticky navigation panel for large screens.',
     props: [
       {
         name: 'floating',
         type: 'boolean',
         description: 'Enable floating card layout style',
+      },
+      {
+        name: 'position',
+        type: "'left' | 'right'",
+        default: "'left'",
+        description: 'Side of the viewport the panel sticks to',
       },
     ],
     slots: [
@@ -451,6 +527,10 @@ export const componentDocs: ComponentDocEntry[] = [
   <h3 q:slot="title" class="text-lg font-bold">Navigation</h3>
   <a class="lum-btn lum-bg-transparent" href="#link1">Link 1</a>
   <a class="lum-btn lum-bg-transparent" href="#link2">Link 2</a>
+</Sidebar>`,
+    reactCode: `<Sidebar floating title="Navigation">
+  <a className="lum-btn lum-bg-transparent" href="#link1">Link 1</a>
+  <a className="lum-btn lum-bg-transparent" href="#link2">Link 2</a>
 </Sidebar>`,
   },
   {
@@ -471,35 +551,37 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Currently active tab object',
       },
       {
-        name: 'onClick$',
-        type: 'QRL<(tab: TabValue) => void>',
+        name: 'onClick$ / onClick',
+        type: '(tab: TabValue) => void',
         description: 'Tab selection click handler',
       },
       {
-        name: 'onPlus$',
-        type: 'QRL<() => void>',
+        name: 'onPlus$ / onPlus',
+        type: 'Button click handler',
         description: 'Optional handler for add tab (+) button',
       },
       {
-        name: 'onDelete$',
-        type: 'QRL<(tab: TabValue) => void>',
+        name: 'onDelete$ / onDelete',
+        type: '(tab: TabValue) => void',
         description: 'Optional handler for delete tab (x) button',
       },
     ],
+    qwikSetup: `const tabs = [
+  { name: 'Files', value: 'files' },
+  { name: 'Changes', value: 'changes' },
+];
+const activeTab = useSignal(tabs[0]);`,
+    reactSetup: `const tabs = [
+  { name: 'Files', value: 'files' },
+  { name: 'Changes', value: 'changes' },
+];
+const [activeTab, setActiveTab] = useState(tabs[0]);`,
     qwikCode: `<Tabs
-  values={tabs.value}
+  values={tabs}
   value={activeTab.value}
   onClick$={(tab) => (activeTab.value = tab)}
-  onPlus$={() => { /* add tab logic */ }}
-  onDelete$={(tab) => { /* delete tab logic */ }}
 />`,
-    reactCode: `<Tabs
-  values={tabs}
-  value={activeTab}
-  onClick={(tab) => setActiveTab(tab)}
-  onPlus={() => { /* add tab logic */ }}
-  onDelete={(tab) => { /* delete tab logic */ }}
-/>`,
+    reactCode: `<Tabs values={tabs} value={activeTab} onClick={setActiveTab} />`,
   },
   {
     id: 'toggle',
@@ -518,11 +600,13 @@ export const componentDocs: ComponentDocEntry[] = [
         description: 'Controls the active checked toggle state',
       },
       {
-        name: 'onChange$',
-        type: 'QRL<(e, el) => void>',
+        name: 'onChange$ / onChange',
+        type: 'Checkbox change handler',
         description: 'Toggle change event callback',
       },
     ],
+    qwikSetup: 'const enabled = useSignal(false);',
+    reactSetup: 'const [enabled, setEnabled] = useState(false);',
     qwikCode: `<Toggle
   id="my-toggle"
   checked={enabled.value}
@@ -539,6 +623,37 @@ export const componentDocs: ComponentDocEntry[] = [
 </Toggle>`,
   },
 ];
+
+function exampleBody(jsx: string, setup?: string) {
+  const body = setup ? `${setup}\n\n` : '';
+  return `${body}return (\n  ${jsx.replaceAll('\n', '\n  ')}\n);`
+    .split('\n')
+    .map((line) => line && `  ${line}`)
+    .join('\n');
+}
+
+export const componentDocs: ComponentDocEntry[] = catalog.map(
+  ({ qwikSetup, reactSetup, ...doc }) => {
+    const component = doc.category === 'Qwik / React Components';
+    const importUI = (framework: 'qwik' | 'react') =>
+      component
+        ? `import { ${doc.name} } from '@luminescent/ui-${framework}';\n`
+        : '';
+    return {
+      ...doc,
+      qwikCode: `import { component$${qwikSetup ? ', useSignal' : ''} } from '@qwik.dev/core';
+${importUI('qwik')}
+export default component$(() => {
+${exampleBody(doc.qwikCode, qwikSetup)}
+});`,
+      reactCode:
+        `${reactSetup ? "import { useState } from 'react';\n" : ''}${importUI('react')}
+export default function Example() {
+${exampleBody(doc.reactCode, reactSetup)}
+}`.trimStart(),
+    };
+  }
+);
 
 /**
  * Generates clean, comprehensive Markdown documentation for AI/LLMs.
@@ -574,7 +689,8 @@ npm install @luminescent/ui-react @luminescent/ui
     if (doc.props && doc.props.length > 0) {
       md += `#### Props\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n`;
       doc.props.forEach((p) => {
-        md += `| \`${p.name}\` | \`${p.type}\` | \`${p.default ?? '-'}\` | ${p.description} |\n`;
+        const type = p.type.replaceAll('|', '\\|');
+        md += `| \`${p.name}\` | \`${type}\` | \`${p.default ?? '-'}\` | ${p.description} |\n`;
       });
       md += `\n`;
     }
@@ -589,9 +705,7 @@ npm install @luminescent/ui-react @luminescent/ui
 
     md += `#### Qwik Usage Example\n\`\`\`tsx\n${doc.qwikCode}\n\`\`\`\n\n`;
 
-    if (doc.reactCode) {
-      md += `#### React Usage Example\n\`\`\`tsx\n${doc.reactCode}\n\`\`\`\n\n`;
-    }
+    md += `#### React Usage Example\n\`\`\`tsx\n${doc.reactCode}\n\`\`\`\n\n`;
   });
 
   return md.trim();
