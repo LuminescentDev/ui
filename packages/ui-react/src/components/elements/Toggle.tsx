@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useId } from 'react';
 import { getClasses } from '../functions';
 
 export interface ToggleProps extends Omit<
@@ -19,6 +20,9 @@ export function Toggle({
   children,
   ...props
 }: ToggleProps) {
+  const generatedId = useId();
+  const id = props.id || generatedId;
+
   return (
     <div
       {...outerProps}
@@ -28,9 +32,10 @@ export function Toggle({
       })}
     >
       <label className="relative inline-flex cursor-pointer items-center">
-        <input type="checkbox" {...props} className="peer sr-only" />
+        <input type="checkbox" {...props} id={id} className="peer sr-only" />
         <div
           className={getClasses({
+            'peer-focus-visible:outline-lum-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2': true,
             'peer h-7 duration-300 ease-out hover:duration-75 motion-safe:transition-all': true,
             "after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:border after:content-[''] after:transition-all after:duration-300 after:ease-out": true,
             'rounded-lum after:rounded-lum-1': !round,
@@ -43,9 +48,9 @@ export function Toggle({
           })}
         />
       </label>
-      {children && (
+      {children != null && (
         <label
-          htmlFor={props.id}
+          htmlFor={id}
           className="text-lum-text flex gap-2 select-none empty:hidden"
         >
           {children}
