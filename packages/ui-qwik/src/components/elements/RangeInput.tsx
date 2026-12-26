@@ -1,6 +1,7 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
-import { component$, useComputed$, useSignal } from '@qwik.dev/core';
+import { $, component$, useComputed$, useSignal } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
 
 interface RangeInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
@@ -77,6 +78,17 @@ export const RangeInput = component$<RangeInputProps>(
           step={step}
           value={valueSignal.value}
           class="absolute top-0 h-2 w-full cursor-pointer opacity-0"
+          document:onReset$={[
+            props['document:onReset$'],
+            $((event, input) => {
+              afterFormReset(event, input, () => {
+                internalValue.value = min;
+                input.value = String(
+                  value === undefined ? min : valueSignal.value
+                );
+              });
+            }),
+          ]}
           onInput$={async (event, element) => {
             if (value === undefined)
               internalValue.value = element.valueAsNumber;
