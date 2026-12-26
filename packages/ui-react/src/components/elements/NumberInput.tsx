@@ -70,8 +70,9 @@ export function NumberInput({
           (props.min !== undefined && currentValue <= props.min)
         }
         onClick={(e) => {
+          btnProps?.onClick?.(e);
           if (onDecrement) return onDecrement(e);
-          stepInput(inputRef.current, -1);
+          if (!e.defaultPrevented) stepInput(inputRef.current, -1);
         }}
       >
         <MinusIcon size={20} />
@@ -114,8 +115,9 @@ export function NumberInput({
           (props.max !== undefined && currentValue >= props.max)
         }
         onClick={(e) => {
+          btnProps?.onClick?.(e);
           if (onIncrement) return onIncrement(e);
-          stepInput(inputRef.current, 1);
+          if (!e.defaultPrevented) stepInput(inputRef.current, 1);
         }}
       >
         <PlusIcon size={20} />

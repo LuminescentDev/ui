@@ -67,6 +67,14 @@ export const NumberInput = component$<NumberInputProps>(
     const currentValue = value ?? internalValue.value;
     const disabled = props.disabled || props.readOnly || btnProps?.disabled;
 
+    const handleStep = $((event: Event, button: HTMLButtonElement) => {
+      if (event.defaultPrevented) return;
+      stepInput(
+        button.parentElement?.querySelector('input') ?? null,
+        button.getAttribute('data-action') === 'increment' ? 1 : -1
+      );
+    });
+
     return (
       <div
         {...outerProps}
@@ -87,15 +95,7 @@ export const NumberInput = component$<NumberInputProps>(
           disabled={
             disabled || (props.min !== undefined && currentValue <= props.min)
           }
-          onClick$={
-            onDecrement$ ??
-            $((_, element) => {
-              stepInput(
-                element.parentElement?.querySelector('input') ?? null,
-                -1
-              );
-            })
-          }
+          onClick$={[btnProps?.onClick$, onDecrement$ ?? handleStep]}
         >
           <Minus size={20} />
         </button>
@@ -117,7 +117,10 @@ export const NumberInput = component$<NumberInputProps>(
               props.onInput$,
             ]}
             preventdefault:wheel={!props.disabled && !props.readOnly}
-            onWheel$={(e, element) => stepInput(element, -e.deltaY)}
+            onWheel$={[
+              props.onWheel$,
+              $((e, element) => stepInput(element, -e.deltaY)),
+            ]}
           />
         )}
         <button
@@ -132,15 +135,7 @@ export const NumberInput = component$<NumberInputProps>(
           disabled={
             disabled || (props.max !== undefined && currentValue >= props.max)
           }
-          onClick$={
-            onIncrement$ ??
-            $((_, element) => {
-              stepInput(
-                element.parentElement?.querySelector('input') ?? null,
-                1
-              );
-            })
-          }
+          onClick$={[btnProps?.onClick$, onIncrement$ ?? handleStep]}
         >
           <Plus size={20} />
         </button>
