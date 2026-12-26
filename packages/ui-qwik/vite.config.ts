@@ -4,6 +4,7 @@ import { defineConfig, type UserConfig, lazyPlugins } from 'vite-plus';
 import pkg from './package.json';
 import tailwindcss from '@tailwindcss/vite';
 import { fmt, lint } from '../../vite.lint';
+import { declarationBundle } from '../../vite.types';
 import { strict } from 'oxlint-plugin-qwik';
 
 const { dependencies = {}, peerDependencies = {} } = pkg as any;
@@ -23,6 +24,7 @@ export default defineConfig((): UserConfig => {
     resolve: {
       tsconfigPaths: true,
     },
+    pack: declarationBundle('lib'),
     build: {
       outDir: 'lib',
       target: 'es2020',

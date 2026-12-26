@@ -36,7 +36,7 @@
   "scripts": {
     "build": "qwik build",
     "build.lib": "vp build --mode lib",
-    "build.types": "tsc -p tsconfig.types.json --emitDeclarationOnly --incremental false",
+    "build.types": "tsc -p tsconfig.types.json --incremental false --noEmit && vp pack",
     "dev": "vp dev --mode ssr",
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
     "release": "np",

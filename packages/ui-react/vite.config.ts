@@ -3,6 +3,7 @@ import pkg from './package.json';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fmt, lint } from '../../vite.lint';
+import { declarationBundle } from '../../vite.types';
 
 const { dependencies = {}, peerDependencies = {} } = pkg;
 const makeRegex = (dep: string) => new RegExp(`^${dep}(/.*)?$`);
@@ -19,6 +20,7 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  pack: declarationBundle('dist'),
   build: {
     target: 'es2020',
     lib: {
