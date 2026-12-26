@@ -4,18 +4,17 @@ import {
   SelectMenu,
   Toggle,
   ColorPicker as ColorPickerEl,
+  type ColorPickerProps,
   Label,
 } from '@luminescent/ui-qwik';
 
-interface colorPickerOptions {
-  preview?: 'left' | 'right' | 'top' | 'bottom' | 'full';
-  horizontal?: boolean;
-  showInput?: boolean;
-  opacity?: boolean;
-}
+type PickerOptions = Pick<
+  ColorPickerProps,
+  'preview' | 'horizontal' | 'showInput' | 'opacity'
+>;
 
 export const ColorPicker = component$(({ id }: { id: string }) => {
-  const store = useStore<colorPickerOptions>({});
+  const store = useStore<PickerOptions>({ showInput: true });
   return (
     <div class="lum-card">
       <Anchor id={id}>
@@ -32,12 +31,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
           <SelectMenu
             id="colorpicker-preview"
             onChange$={(e, element) =>
-              (store.preview = element.value as
-                | 'left'
-                | 'right'
-                | 'top'
-                | 'bottom'
-                | 'full')
+              (store.preview = element.value as PickerOptions['preview'])
             }
             values={['left', 'right', 'top', 'bottom', 'full'].map(
               (preview) => ({
@@ -45,7 +39,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
                 value: preview,
               })
             )}
-            value="left"
+            value={store.preview ?? 'left'}
           />
         </Label>
       </div>
@@ -57,6 +51,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
       </Toggle>
       <Toggle
         id="colorpicker-showinput"
+        checked={store.showInput}
         onInput$={(e, element) => (store.showInput = element.checked)}
       >
         showInput
@@ -79,7 +74,10 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
       </div>
       <textarea
         class="lum-input h-32"
-        value={`<ColorPicker id="color-picker"${store.preview ? ` preview="${store.preview}"` : ''}${store.horizontal ? ' horizontal' : ''}${store.showInput == false ? ' showInput="false"' : ''}${store.opacity ? ' opacity' : ''}/>`}
+        aria-label="Color picker example"
+        readOnly
+        onFocus$={(_, field) => field.select()}
+        value={`<ColorPicker${store.preview ? ` preview="${store.preview}"` : ''}${store.horizontal ? ' horizontal' : ''}${store.showInput ? '' : ' showInput={false}'}${store.opacity ? ' opacity' : ''} />`}
       />
     </div>
   );
