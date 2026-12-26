@@ -73,41 +73,22 @@ export const Nav = component$<NavProps>(
         </ButtonContainer>
         <div
           {...innerProps}
-          style={!floating ? { '--lum-depth': 0 } : undefined}
           class={{
             'flex w-full justify-evenly px-2': true,
             'backdrop-blur-lg': !noblur,
-            'border-x-0! border-t-0!': !floating,
+            'border-x-0! border-t-0! [--lum-depth:0]': !floating,
             'rounded-lum mx-auto mt-2 max-w-7xl border': floating,
             ...getClassObject(colorClass),
             ...getClassObject(innerProps?.class),
           }}
         >
-          <div
-            {...innerProps}
-            class={{
-              'flex flex-1 items-center justify-start gap-2 py-2 empty:hidden': true,
-              ...getClassObject(innerProps?.class),
-            }}
-          >
+          <div class="flex flex-1 items-center justify-start gap-2 py-2 empty:hidden">
             <Slot name="start" />
           </div>
-          <div
-            {...innerProps}
-            class={{
-              'flex flex-1 items-center justify-center gap-2 py-2 empty:hidden': true,
-              ...getClassObject(innerProps?.class),
-            }}
-          >
+          <div class="flex flex-1 items-center justify-center gap-2 py-2 empty:hidden">
             <Slot name="center" />
           </div>
-          <div
-            {...innerProps}
-            class={{
-              'flex flex-1 items-center justify-end gap-2 py-2 empty:hidden': true,
-              ...getClassObject(innerProps?.class),
-            }}
-          >
+          <div class="flex flex-1 items-center justify-end gap-2 py-2 empty:hidden">
             <Slot name="end" />
             {!nohamburger && (
               <button
