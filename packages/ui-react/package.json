@@ -34,9 +34,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "lucide-react": "^1.49.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "lucide-react": "^1.49.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -45,13 +43,16 @@
     "@vitejs/plugin-react": "^6.1.1",
     "globals": "^17.13.0",
     "oxlint-plugin-qwik": "^0.0.9",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~7.1.0",
     "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "@luminescent/ui": "workspace:*"
+    "@luminescent/ui": "workspace:*",
+    "react": "^19.0.0"
   },
   "devEngines": {
     "packageManager": {
