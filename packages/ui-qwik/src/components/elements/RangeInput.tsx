@@ -50,7 +50,7 @@ export const RangeInput = component$<RangeInputProps>(
           style={{ left: `calc(${filledPercentage.value}% - 0.5rem)` }}
         >
           <div class="lum-bg-lum-accent group-hover:lum-bg-lum-accent h-4 w-4 rounded-full" />
-          <div class="lum-bg-lum-card-bg lum-btn-p-2 rounded-lum absolute top-6 z-50 text-center opacity-0 transition-all group-hover:opacity-100 group-has-focus-visible/range:opacity-100">
+          <div class="lum-bg-lum-card-bg lum-btn-p-2 rounded-lum absolute top-6 z-50 text-center opacity-0 transition-all group-hover/range:opacity-100 group-has-focus-visible/range:opacity-100">
             {valueSignal.value}
           </div>
         </div>
