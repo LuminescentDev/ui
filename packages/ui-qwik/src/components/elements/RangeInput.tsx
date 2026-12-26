@@ -16,13 +16,13 @@ interface RangeInputProps extends Omit<
 export const RangeInput = component$<RangeInputProps>(
   ({ value, min = 0, max = 10, step = 1, onInput$, outerProps, ...props }) => {
     const internalValue = useSignal(min);
-    const currentValue = useComputed$(() => {
+    const valueSignal = useComputed$(() => {
       const next = value ?? internalValue.value;
       return Number.isFinite(next) ? Math.max(min, Math.min(max, next)) : min;
     });
     const span = max - min;
     const filledPercentage = useComputed$(() =>
-      span > 0 ? ((currentValue.value - min) / span) * 100 : 0
+      span > 0 ? ((valueSignal.value - min) / span) * 100 : 0
     );
     const intervals = span / Number(step);
 
@@ -56,7 +56,7 @@ export const RangeInput = component$<RangeInputProps>(
         >
           <div class="lum-bg-lum-accent group-hover:lum-bg-lum-accent h-4 w-4 rounded-full" />
           <div class="lum-bg-lum-card-bg lum-btn-p-2 rounded-lum absolute top-6 z-50 text-center opacity-0 transition-all group-hover:opacity-100">
-            {currentValue.value}
+            {valueSignal.value}
           </div>
         </div>
         <input
@@ -65,7 +65,7 @@ export const RangeInput = component$<RangeInputProps>(
           max={max}
           type="range"
           step={step}
-          value={currentValue.value}
+          value={valueSignal.value}
           class="absolute top-0 h-2 w-full cursor-pointer opacity-0"
           onInput$={async (event, element) => {
             if (value === undefined)
