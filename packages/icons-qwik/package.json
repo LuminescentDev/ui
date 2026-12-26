@@ -27,7 +27,7 @@
     ".": {
       "types": "./lib/index.d.ts",
       "import": "./lib/index.qwik.mjs",
-      "require": "./lib/index.qwik.cjs"
+      "require": "./lib/index.qwik.mjs"
     }
   },
   "publishConfig": {
@@ -55,6 +55,9 @@
     "vite": "catalog:",
     "vite-plus": "catalog:",
     "vite-tsconfig-paths": "^6.1.1"
+  },
+  "peerDependencies": {
+    "@qwik.dev/core": "^2.0.0-rc.6"
   },
   "devEngines": {
     "packageManager": {
