@@ -43,6 +43,7 @@ export const Dropdown = component$<DropdownProps>(
       >
         <Slot name="outer" />
         <DropdownButton
+          aria-haspopup={panelProps?.role === 'listbox' ? 'listbox' : 'true'}
           {...props}
           id={props.id ? `${props.id}-dropdown` : undefined}
           opened={opened.value}

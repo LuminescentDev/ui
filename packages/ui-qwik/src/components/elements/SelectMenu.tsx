@@ -4,6 +4,7 @@ import {
   PropsOf,
   QRL,
   Slot,
+  sync$,
   useSignal,
 } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
@@ -20,6 +21,44 @@ interface SelectMenuProps extends Omit<DropdownProps, 'onChange$'> {
     custom?: boolean;
   }[];
 }
+
+const focusOption = sync$((event: KeyboardEvent, button: HTMLButtonElement) => {
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const { key } = event;
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(key)) return;
+
+  const panel = button.parentElement;
+  if (!panel) return;
+  event.preventDefault();
+  const direction =
+    key === 'ArrowUp' || key === 'End'
+      ? 'previousElementSibling'
+      : 'nextElementSibling';
+  let option =
+    key === 'Home'
+      ? panel.firstElementChild
+      : key === 'End'
+        ? panel.lastElementChild
+        : button[direction];
+  while (option) {
+    if (
+      option.matches(
+        'button[role="option"]:not([disabled]):not([hidden]):not([aria-disabled="true"])'
+      )
+    ) {
+      (option as HTMLButtonElement).focus();
+      return;
+    }
+    option = option[direction];
+  }
+});
 
 export const SelectMenu = component$<SelectMenuProps>(
   ({
@@ -66,6 +105,7 @@ export const SelectMenu = component$<SelectMenuProps>(
             <button
               key={i}
               type="button"
+              onKeyDown$={[btnProps?.onKeyDown$, focusOption]}
               role="option"
               aria-selected={selectValue.value === value.toString()}
               data-dismissDropdown="true"
