@@ -78,7 +78,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
       </div>
       <textarea
         class="lum-input h-32"
-        value={`<ColorPicker id="color-picker-example"${store.preview ? ` preview="${store.preview}"` : ''}${store.horizontal ? ' horizontal' : ''}${store.showInput == false ? ' showInput="false"' : ''}${store.opacity ? ' opacity' : ''}/>`}
+        value={`<ColorPicker id="color-picker"${store.preview ? ` preview="${store.preview}"` : ''}${store.horizontal ? ' horizontal' : ''}${store.showInput == false ? ' showInput="false"' : ''}${store.opacity ? ' opacity' : ''}/>`}
       />
     </div>
   );
