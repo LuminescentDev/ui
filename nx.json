@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
-  "defaultBase": "main",
+  "defaultBase": "origin/qwik-v2",
   "analytics": true,
   "targetDefaults": {
     "build": {
