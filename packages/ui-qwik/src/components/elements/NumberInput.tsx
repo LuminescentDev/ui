@@ -3,6 +3,7 @@ import { $, component$, useSignal, useStyles$ } from '@qwik.dev/core';
 import { Plus } from '../../svg/Plus';
 import { Minus } from '../../svg/Minus';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
 
 interface BaseNumberInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
@@ -116,6 +117,15 @@ export const NumberInput = component$<NumberInputProps>(
               'lum-input lum-input-p-1 rounded-sm text-center': true,
               ...getClassObject(Class),
             }}
+            document:onReset$={[
+              props['document:onReset$'],
+              $((event, input) => {
+                afterFormReset(event, input, () => {
+                  input.value = String(value ?? 0);
+                  internalValue.value = value ?? 0;
+                });
+              }),
+            ]}
             onInput$={[
               $((_, element) => {
                 if (value === undefined)
