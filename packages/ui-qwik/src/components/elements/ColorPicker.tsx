@@ -361,7 +361,9 @@ export const ColorPicker = component$<ColorPickerProps>(
             class="lum-btn h-[1.6rem] w-[1.6rem] rounded-sm p-0.5"
             name="Randomize"
             onClick$={async () => {
-              const color = `#${Math.floor(Math.random() * 16777215).toString(16)}`;
+              const color = `#${Math.floor(Math.random() * 0x1000000)
+                .toString(16)
+                .padStart(6, '0')}`;
               await setColor(color);
             }}
           >
