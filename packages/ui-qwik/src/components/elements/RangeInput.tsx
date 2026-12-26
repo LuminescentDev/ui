@@ -1,6 +1,6 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
 import { component$, useComputed$, useSignal } from '@qwik.dev/core';
-import { getClassObject } from '~/index';
+import { getClassObject } from '../functions';
 
 interface RangeInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
@@ -14,12 +14,17 @@ interface RangeInputProps extends Omit<
 }
 
 export const RangeInput = component$<RangeInputProps>(
-  ({ value, min = 0, max = 10, onInput$, outerProps, ...props }) => {
-    const valueSignal = useSignal<number>(value ?? min);
-    const filledPercentage = useComputed$(
-      () => ((valueSignal.value - min) / (max - min)) * 100
+  ({ value, min = 0, max = 10, step = 1, onInput$, outerProps, ...props }) => {
+    const internalValue = useSignal(min);
+    const currentValue = useComputed$(() => {
+      const next = value ?? internalValue.value;
+      return Number.isFinite(next) ? Math.max(min, Math.min(max, next)) : min;
+    });
+    const span = max - min;
+    const filledPercentage = useComputed$(() =>
+      span > 0 ? ((currentValue.value - min) / span) * 100 : 0
     );
-    const tickCount = max - min - 1;
+    const intervals = span / Number(step);
 
     return (
       <div
@@ -29,17 +34,18 @@ export const RangeInput = component$<RangeInputProps>(
           ...getClassObject(outerProps?.class),
         }}
       >
-        <div class="absolute flex w-full justify-evenly">
-          {tickCount > 0 &&
-            [...Array(tickCount)].map((_, i) => {
-              return (
-                <div
-                  key={i}
-                  class="border-l-lum-border/20 my-0.5 h-1 border-l"
-                />
-              );
-            })}
-        </div>
+        {/* One repeating stripe per step. Omit dense or continuous scales. */}
+        {intervals > 1 && intervals <= 100 && (
+          <div
+            class="absolute my-0.5 h-1 w-full opacity-20"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, var(--color-lum-border) 1px, transparent 1px)',
+              backgroundSize: `${100 / intervals}% 100%`,
+              clipPath: 'inset(0 0 0 1px)',
+            }}
+          />
+        )}
         <div
           class="lum-bg-lum-accent group-hover:lum-bg-lum-accent rounded-lum h-2"
           style={{ width: `${filledPercentage.value}%` }}
@@ -50,7 +56,7 @@ export const RangeInput = component$<RangeInputProps>(
         >
           <div class="lum-bg-lum-accent group-hover:lum-bg-lum-accent h-4 w-4 rounded-full" />
           <div class="lum-bg-lum-card-bg lum-btn-p-2 rounded-lum absolute top-6 z-50 text-center opacity-0 transition-all group-hover:opacity-100">
-            {valueSignal.value}
+            {currentValue.value}
           </div>
         </div>
         <input
@@ -58,10 +64,12 @@ export const RangeInput = component$<RangeInputProps>(
           min={min}
           max={max}
           type="range"
-          value={valueSignal.value}
+          step={step}
+          value={currentValue.value}
           class="absolute top-0 h-2 w-full cursor-pointer opacity-0"
           onInput$={async (event, element) => {
-            valueSignal.value = parseFloat(element.value);
+            if (value === undefined)
+              internalValue.value = element.valueAsNumber;
             if (onInput$) await onInput$(event, element);
           }}
         />
