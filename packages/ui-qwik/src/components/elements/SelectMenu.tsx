@@ -9,6 +9,7 @@ import {
   useTask$,
 } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
 import { Dropdown, DropdownProps } from './Dropdown';
 
 interface SelectMenuProps extends Omit<DropdownProps, 'onChange$'> {
@@ -60,6 +61,18 @@ export const SelectMenu = component$<SelectMenuProps>(
           {...selectProps}
           disabled={disabled}
           value={selectedValue}
+          document:onReset$={[
+            selectProps?.['document:onReset$'],
+            $((event, select) => {
+              afterFormReset(event, select, () => {
+                const initial =
+                  props.value ?? selectProps?.value ?? values[0]?.value;
+                select.value = String(initial ?? '');
+                if (select.selectedIndex < 0) select.selectedIndex = 0;
+                selectValue.value = select.value;
+              });
+            }),
+          ]}
           onChange$={async (event, element) => {
             selectValue.value = element.value;
             await onChange$?.(event, element);
