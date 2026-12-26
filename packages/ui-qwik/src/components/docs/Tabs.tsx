@@ -7,6 +7,7 @@ export const Tabs = component$(({ id }: { id: string }) => {
     { name: 'Permanent Tab 2', value: '2', permanent: true },
     { name: 'Tab 3', value: '3' },
   ]);
+  const nextTabId = useSignal(tabs.value.length + 1);
   const activeTab = useSignal<TabValue>(tabs.value[0]);
 
   return (
@@ -30,7 +31,7 @@ export const Tabs = component$(({ id }: { id: string }) => {
           value={activeTab.value}
           onClick$={(val: TabValue) => (activeTab.value = val)}
           onPlus$={() => {
-            const nextId = String(tabs.value.length + 1);
+            const nextId = String(nextTabId.value++);
             tabs.value = [
               ...tabs.value,
               { name: `Tab ${nextId}`, value: nextId },

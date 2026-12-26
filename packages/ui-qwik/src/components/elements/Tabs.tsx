@@ -48,6 +48,7 @@ export const Tabs = component$<TabsProps>(
           >
             <Slot name={`before-${tab.value}`} />
             <button
+              type="button"
               class="p-0 after:absolute after:inset-0 after:content-['']"
               onClick$={() => onClick$?.(tab)}
             >
@@ -56,6 +57,7 @@ export const Tabs = component$<TabsProps>(
             <Slot name={`after-${tab.value}`} />
             {onDelete$ && !tab.permanent && (
               <button
+                type="button"
                 class="lum-btn lum-bg-transparent hover:lum-bg-red-600 z-10 rounded-full p-0"
                 title={`Delete ${tab.name}`}
                 onClick$={async () => {
@@ -70,7 +72,7 @@ export const Tabs = component$<TabsProps>(
           </div>
         ))}
         {onPlus$ && (
-          <button onClick$={onPlus$} title="Add new tab">
+          <button type="button" onClick$={onPlus$} title="Add new tab">
             <Plus size={16} />
           </button>
         )}
