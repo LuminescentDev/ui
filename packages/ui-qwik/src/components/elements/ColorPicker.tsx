@@ -1,5 +1,5 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
-import { $, component$, sync$, useStore } from '@qwik.dev/core';
+import { $, component$, useStore } from '@qwik.dev/core';
 import {
   getBrightness,
   hexToRgba,
@@ -8,6 +8,7 @@ import {
   rgbToHsv,
   getDragPosition,
 } from '../../utils/color';
+import { capturePrimaryPointer } from '../../utils/pointer';
 import { Shuffle } from '~/svg/Shuffle';
 import { getClassObject } from '../functions';
 
@@ -78,12 +79,6 @@ export const ColorPicker = component$<ColorPickerProps>(
       await onInput$?.(store.value);
     });
 
-    // Capture before loading the handler or waiting for the consumer's callback.
-    const capture = sync$((event: PointerEvent, track: HTMLDivElement) => {
-      if (event.isPrimary && event.button === 0) {
-        track.setPointerCapture(event.pointerId);
-      }
-    });
     const handlePointer = $(
       async (event: PointerEvent, track: HTMLDivElement) => {
         const position = getDragPosition(event, track);
@@ -134,7 +129,7 @@ export const ColorPicker = component$<ColorPickerProps>(
               background: `linear-gradient(to right, #FFFFFF, ${store.hue.color})`,
             }}
             data-channel="saturation"
-            onPointerDown$={[capture, handlePointer]}
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
             onPointerMove$={handlePointer}
             preventdefault:pointerdown
           >
@@ -156,7 +151,7 @@ export const ColorPicker = component$<ColorPickerProps>(
                 'linear-gradient(to bottom, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000)',
             }}
             data-channel="hue"
-            onPointerDown$={[capture, handlePointer]}
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
             onPointerMove$={handlePointer}
             preventdefault:pointerdown
           >
@@ -173,7 +168,7 @@ export const ColorPicker = component$<ColorPickerProps>(
           <div
             class="relative h-2 w-full rounded-md"
             data-channel="opacity"
-            onPointerDown$={[capture, handlePointer]}
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
             onPointerMove$={handlePointer}
             preventdefault:pointerdown
             style={{
