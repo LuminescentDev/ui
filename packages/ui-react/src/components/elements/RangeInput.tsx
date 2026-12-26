@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { getClasses } from '../functions';
 
 export interface RangeInputProps extends Omit<
@@ -14,17 +15,25 @@ export interface RangeInputProps extends Omit<
 
 export function RangeInput({
   value,
-  min = 0,
-  max = 10,
+  min: minimum = 0,
+  max: maximum = 10,
   step = 1,
   defaultValue,
   onInput,
   outerProps,
   ...props
 }: RangeInputProps) {
-  const [internalValue, setInternalValue] = useState(() =>
-    Number(defaultValue ?? min)
-  );
+  const min = Number.isFinite(minimum) ? minimum : 0;
+  const max = Number.isFinite(maximum) ? maximum : 10;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const initialValue = Number(defaultValue ?? min);
+  const [internalValue, setInternalValue] = useState(initialValue);
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || value !== undefined) return;
+    return onFormReset(field.form, () => setInternalValue(initialValue));
+  }, [initialValue, props.form, value]);
+
   const next = value ?? internalValue;
   const currentValue = Number.isFinite(next)
     ? Math.max(min, Math.min(max, next))
@@ -70,6 +79,7 @@ export function RangeInput({
         {...props}
         min={min}
         max={max}
+        ref={inputRef}
         type="range"
         step={step}
         value={currentValue}

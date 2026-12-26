@@ -4,6 +4,7 @@ import { expect, it } from 'vite-plus/test';
 import { RangeInput } from '../src';
 
 it.each([
+  [NaN, Infinity, 5, 5, 50],
   [2, 2, 2, 2, 0],
   [5, 1, 3, 5, 0],
   [-5, 5, -10, -5, 0],

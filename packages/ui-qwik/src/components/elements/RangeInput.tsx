@@ -14,7 +14,17 @@ interface RangeInputProps extends Omit<
 }
 
 export const RangeInput = component$<RangeInputProps>(
-  ({ value, min = 0, max = 10, step = 1, onInput$, outerProps, ...props }) => {
+  ({
+    value,
+    min: minimum = 0,
+    max: maximum = 10,
+    step = 1,
+    onInput$,
+    outerProps,
+    ...props
+  }) => {
+    const min = Number.isFinite(minimum) ? minimum : 0;
+    const max = Number.isFinite(maximum) ? maximum : 10;
     const internalValue = useSignal(min);
     const valueSignal = useComputed$(() => {
       const next = value ?? internalValue.value;
