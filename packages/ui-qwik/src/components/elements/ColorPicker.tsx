@@ -6,9 +6,9 @@ import {
   hsvToRgb,
   rgbToHex,
   rgbToHsv,
-  clamp,
-  getMousePosition,
+  getDragPosition,
 } from '../../utils/color';
+import { capturePrimaryPointer } from '../../utils/pointer';
 import { Shuffle } from '~/svg/Shuffle';
 import { getClassObject } from '../functions';
 
@@ -71,6 +71,7 @@ export const ColorPicker = component$<ColorPickerProps>(
       if (!/^#[0-9a-f]{0,8}$/i.test(color)) return;
       const hsv = rgbToHsv(hexToRgba(color));
       store.hue.position = hsv.h * maxHue;
+      store.opacity.position = (1 - (hsv.a ?? 1)) * maxHue;
       store.hue.color = rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1, a: hsv.a }));
       store.sPosition = hsv.s * width;
       store.bPosition = (1 - hsv.v) * maxHue;
@@ -79,114 +80,33 @@ export const ColorPicker = component$<ColorPickerProps>(
       await onInput$?.(store.value);
     });
 
-    const hueMouseDown = $(
-      async (e: MouseEvent | TouchEvent, el: HTMLDivElement) => {
-        const hOffset = el.getBoundingClientRect().top;
-        const hueChange = async (
-          e: MouseEvent | TouchEvent,
-          hOffset: number
-        ) => {
-          const { y } = getMousePosition(e);
-          store.hue.position = clamp(maxHue - (y - hOffset), 0, maxHue);
-          const hsvColor = rgbToHsv(hexToRgba(store.value));
-          const h = store.hue.position / maxHue;
-          hsvColor.h = h;
-          store.hue.color = rgbToHex(
-            hsvToRgb({ h, s: 1, v: 1, a: hsvColor.a })
-          );
-
-          store.value = rgbToHex(hsvToRgb(hsvColor));
-          await onInput$?.(store.value);
-        };
-
-        await hueChange(e, hOffset);
-        const eventListener = (e: MouseEvent | TouchEvent) =>
-          void hueChange(e, hOffset);
-        window.addEventListener('mousemove', eventListener);
-        window.addEventListener('touchmove', eventListener);
-        const mouseUpListener = () => {
-          window.removeEventListener('mousemove', eventListener);
-          window.removeEventListener('touchmove', eventListener);
-          window.removeEventListener('mouseup', mouseUpListener);
-          window.removeEventListener('touchend', mouseUpListener);
-        };
-        window.addEventListener('mouseup', mouseUpListener);
-        window.addEventListener('touchend', mouseUpListener);
-      }
-    );
-
-    const sbMouseDown = $(
-      async (e: MouseEvent | TouchEvent, el: HTMLDivElement) => {
-        const offset = el.getBoundingClientRect();
-        const sbChange = async (
-          e: MouseEvent | TouchEvent,
-          hOffset: DOMRect
-        ) => {
-          const { x, y } = getMousePosition(e);
-          store.bPosition = clamp(y - hOffset.top, 0, maxHue);
-          store.sPosition = clamp(x - hOffset.left, 0, width);
-          const s = store.sPosition / width;
-          const v = 1 - store.bPosition / maxHue;
-
-          store.value = rgbToHex(
-            hsvToRgb({
-              h: store.hue.position / maxHue,
-              s,
-              v,
-              a:
-                store.opacity.position !== undefined
-                  ? 1 - store.opacity.position / maxHue
-                  : 1,
-            })
-          );
-          await onInput$?.(store.value);
-        };
-
-        await sbChange(e, offset);
-        const eventListener = (e: MouseEvent | TouchEvent) =>
-          void sbChange(e, offset);
-        window.addEventListener('mousemove', eventListener);
-        window.addEventListener('touchmove', eventListener);
-        const mouseUpListener = () => {
-          window.removeEventListener('mousemove', eventListener);
-          window.removeEventListener('touchmove', eventListener);
-          window.removeEventListener('mouseup', mouseUpListener);
-          window.removeEventListener('touchend', mouseUpListener);
-        };
-        window.addEventListener('mouseup', mouseUpListener);
-        window.addEventListener('touchend', mouseUpListener);
-      }
-    );
-
-    const opacityMouseDown = $(
-      async (e: MouseEvent | TouchEvent, el: HTMLDivElement) => {
-        const offset = el.getBoundingClientRect();
-        const opacityChange = async (
-          e: MouseEvent | TouchEvent,
-          hOffset: DOMRect
-        ) => {
-          const { x } = getMousePosition(e);
-          store.opacity.position = clamp(x - hOffset.left, 0, maxHue);
-          const a = 1 - store.opacity.position / maxHue;
-          const hsvColor = rgbToHsv(hexToRgba(store.value));
-          hsvColor.a = a;
-          store.value = rgbToHex(hsvToRgb(hsvColor));
-          await onInput$?.(store.value);
-        };
-
-        await opacityChange(e, offset);
-        const eventListener = (e: MouseEvent | TouchEvent) =>
-          void opacityChange(e, offset);
-        window.addEventListener('mousemove', eventListener);
-        window.addEventListener('touchmove', eventListener);
-        const mouseUpListener = () => {
-          window.removeEventListener('mousemove', eventListener);
-          window.removeEventListener('touchmove', eventListener);
-          window.removeEventListener('mouseup', mouseUpListener);
-          window.removeEventListener('touchend', mouseUpListener);
-        };
-        window.addEventListener('mouseup', mouseUpListener);
-        window.addEventListener('touchend', mouseUpListener);
+    const handlePointer = $(
+      async (event: PointerEvent, track: HTMLDivElement) => {
+        const position = getDragPosition(event, track);
+        if (!position) return;
+        const { x, y } = position;
+        switch (track.getAttribute('data-channel')) {
+          case 'hue':
+            store.hue.position = (1 - y) * maxHue;
+            store.hue.color = rgbToHex(hsvToRgb({ h: 1 - y, s: 1, v: 1 }));
+            break;
+          case 'saturation':
+            store.sPosition = x * width;
+            store.bPosition = y * maxHue;
+            break;
+          case 'opacity':
+            store.opacity.position = x * maxHue;
+            break;
+        }
+        store.value = rgbToHex(
+          hsvToRgb({
+            h: store.hue.position / maxHue,
+            s: store.sPosition / width,
+            v: 1 - store.bPosition / maxHue,
+            a: 1 - store.opacity.position / maxHue,
+          })
+        );
+        await onInput$?.(store.value);
       }
     );
 
@@ -209,10 +129,10 @@ export const ColorPicker = component$<ColorPickerProps>(
             style={{
               background: `linear-gradient(to right, #FFFFFF, ${store.hue.color})`,
             }}
-            onMouseDown$={sbMouseDown}
-            onTouchStart$={sbMouseDown}
-            preventdefault:mousedown
-            preventdefault:touchstart
+            data-channel="saturation"
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
+            onPointerMove$={handlePointer}
+            preventdefault:pointerdown
           >
             <div class="h-37.5 w-31.25 rounded-md border border-gray-700 bg-linear-to-b from-transparent to-black" />
             <div
@@ -231,10 +151,10 @@ export const ColorPicker = component$<ColorPickerProps>(
               background:
                 'linear-gradient(to bottom, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000)',
             }}
-            onMouseDown$={hueMouseDown}
-            onTouchStart$={hueMouseDown}
-            preventdefault:mousedown
-            preventdefault:touchstart
+            data-channel="hue"
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
+            onPointerMove$={handlePointer}
+            preventdefault:pointerdown
           >
             <div
               class="lum-bg! absolute -bottom-2 -left-1.25 h-4 w-4 rounded-md bg-[#ff0000]"
@@ -248,10 +168,10 @@ export const ColorPicker = component$<ColorPickerProps>(
         {opacity && (
           <div
             class="relative h-2 w-full rounded-md"
-            onMouseDown$={opacityMouseDown}
-            onTouchStart$={opacityMouseDown}
-            preventdefault:mousedown
-            preventdefault:touchstart
+            data-channel="opacity"
+            onPointerDown$={[capturePrimaryPointer, handlePointer]}
+            onPointerMove$={handlePointer}
+            preventdefault:pointerdown
             style={{
               backgroundColor: 'white',
               backgroundImage: `
@@ -265,15 +185,15 @@ export const ColorPicker = component$<ColorPickerProps>(
             }}
           >
             <div
-              class="alsolute inset-0 h-2 w-full rounded-md border border-gray-700"
+              class="absolute inset-0 h-2 w-full rounded-md border border-gray-700"
               style={{
                 background: `linear-gradient(to right, ${store.value}, transparent)`,
               }}
             />
             <div
-              class="absolute -bottom-1.25 -left-1.25 h-4 w-4 rounded-md"
+              class="absolute -bottom-1.25 h-4 w-4 -translate-x-1/2 rounded-md"
               style={{
-                transform: `translateX(${store.opacity.position ?? 1}px)`,
+                left: `${(store.opacity.position / maxHue) * 100}%`,
                 backgroundColor: store.value,
                 backgroundImage: `
                   linear-gradient(45deg, #ccc4 25%, transparent 25%), 

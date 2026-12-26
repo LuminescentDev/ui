@@ -1,13 +1,30 @@
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
-export function getMousePosition(e: MouseEvent | TouchEvent) {
-  if (window.TouchEvent && e instanceof TouchEvent) {
-    const touch = e.touches[0];
-    return { x: touch.clientX, y: touch.clientY };
+export function getDragPosition(
+  event: Pick<
+    PointerEvent,
+    'type' | 'button' | 'isPrimary' | 'pointerId' | 'clientX' | 'clientY'
+  >,
+  track: {
+    hasPointerCapture(id: number): boolean;
+    getBoundingClientRect(): Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
   }
-  const mouse = e as MouseEvent;
-  return { x: mouse.clientX, y: mouse.clientY };
+) {
+  if (!event.isPrimary) return;
+  if (
+    event.type === 'pointerdown'
+      ? event.button !== 0
+      : !track.hasPointerCapture(event.pointerId)
+  )
+    return;
+
+  const { left, top, width, height } = track.getBoundingClientRect();
+  if (!width || !height) return;
+  return {
+    x: clamp((event.clientX - left) / width, 0, 1),
+    y: clamp((event.clientY - top) / height, 0, 1),
+  };
 }
 
 export const pad2 = (c: string) => (c.length == 1 ? '0' + c : '' + c);
@@ -34,21 +51,22 @@ export function getBrightness(color: RGBAColor) {
 }
 
 export function hexToRgba(hex: string): RGBAColor {
-  const num = parseInt(hex.replace('#', ''), 16);
-
-  if (num <= 0xffffff) {
-    const r = ((num >> 16) & 255) / 255;
-    const g = ((num >> 8) & 255) / 255;
-    const b = (num & 255) / 255;
-    return { r, g, b };
+  let digits = hex.replace(/^#/, '');
+  if (digits.length === 3 || digits.length === 4) {
+    digits = digits.replace(/./g, '$&$&');
   }
 
-  const r = ((num >> 24) & 255) / 255;
-  const g = ((num >> 16) & 255) / 255;
-  const b = ((num >> 8) & 255) / 255;
-  const a = (num & 255) / 255;
-
-  return { r, g, b, a };
+  // Leading zeroes disappear when parsed, so only the length identifies RGBA.
+  const hasAlpha = digits.length === 8;
+  const num = parseInt(digits, 16);
+  const rgb = hasAlpha ? num >>> 8 : num;
+  const color: RGBAColor = {
+    r: ((rgb >> 16) & 255) / 255,
+    g: ((rgb >> 8) & 255) / 255,
+    b: (rgb & 255) / 255,
+  };
+  if (hasAlpha) color.a = (num & 255) / 255;
+  return color;
 }
 
 export function hexToRgbaD(hex: string): RGBAColor {
