@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fmt, lint } from '../../vite.lint';
 
-const { dependencies = {}, peerDependencies = {} } = pkg;
+const { dependencies, peerDependencies } = pkg;
 const makeRegex = (dep: string) => new RegExp(`^${dep}(/.*)?$`);
 const excludeAll = (obj: Record<string, unknown>) =>
   Object.keys(obj).map(makeRegex);

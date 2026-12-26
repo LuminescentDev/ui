@@ -253,6 +253,8 @@ export const fmt: UserConfig['fmt'] = {
     '*.spec.tsx',
     '*.spec.ts',
     '.netlify',
+    // Release tooling owns these files, including historical JSX in HTML fences.
+    '**/CHANGELOG.md',
     'pnpm-lock.yaml',
     'package-lock.json',
     'yarn.lock',
