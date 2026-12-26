@@ -6,12 +6,8 @@ import {
   Toggle,
 } from '@luminescent/ui-qwik';
 
-interface numberInputOptions {
-  input?: boolean;
-}
-
 export const NumberInput = component$(({ id }: { id: string }) => {
-  const store = useStore<numberInputOptions>({});
+  const store = useStore({ input: true, count: 0 });
   return (
     <div class="lum-card">
       <Anchor id={id}>
@@ -24,25 +20,33 @@ export const NumberInput = component$(({ id }: { id: string }) => {
       </Anchor>
       <Toggle
         id="numberinput-input"
+        checked={store.input}
         onChange$={(e, element) => (store.input = element.checked)}
       >
         input
       </Toggle>
       <div>
-        <Label for="number-input" label="Number Input">
+        <Label for="number-field" label="Number Input">
+          {!store.input && <output id="number-field">{store.count}</output>}
           <NumberInputEl
-            id="number-input"
+            id="number-field"
             input={store.input}
-            onIncrement$={() => {}}
-            onDecrement$={() => {}}
+            value={store.count}
+            onInput$={(_, el) => (store.count = Number(el.value))}
+            onIncrement$={() => store.count++}
+            onDecrement$={() => store.count--}
           />
         </Label>
       </div>
       <textarea
         class="lum-input h-32"
         value={`
-<Label for="number-input" label="Number Input">
-  <NumberInput id="number-input"${store.input ? ' input' : ''} />
+<Label for="number-field" label="Number Input">${store.input ? '' : '\n  <output id="number-field">{count.value}</output>'}
+  <NumberInput${store.input ? ' input id="number-field"' : ''}
+    value={count.value}${store.input ? '\n    onInput$={(_, el) => (count.value = Number(el.value))}' : ''}
+    onIncrement$={() => count.value++}
+    onDecrement$={() => count.value--}
+  />
 </Label>`}
       />
     </div>
