@@ -16,6 +16,10 @@ Set `permanent: true` on a tab to hide its delete button. `tabProps` customizes
 each tab container. `renderBefore(tab)` and `renderAfter(tab)` add content around
 its label. `onClick(tab)`, `onDelete(tab)`, and `onPlus(event)` handle actions.
 
+Left and Right move focus between tab labels and wrap at either end. Home and
+End move to the first and last label. Press Enter or Space to select a tab.
+Add and delete buttons remain reachable with Tab.
+
 ## Select menus and dropdowns
 
 `SelectMenu` supports `renderBefore(value)`, `renderAfter(value)`, and
