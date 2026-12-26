@@ -110,6 +110,19 @@ export const Settings = component$(() => {
     { reactive: false }
   );
 
+  const original = useSignal<Record<string, [string, string]>>();
+
+  // Register cleanup on the first edit, without rerunning it for every input.
+  useTask$(({ track, cleanup }) => {
+    const saved = track(() => original.value);
+    if (!saved) return;
+    cleanup(() => {
+      for (const [key, [value, priority]] of Object.entries(saved)) {
+        document.documentElement.style.setProperty(key, value, priority);
+      }
+    });
+  });
+
   useTask$(({ track }) => {
     track(store);
     if (!isBrowser) return;
@@ -117,10 +130,13 @@ export const Settings = component$(() => {
     for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
       const value = store[key];
       if (value === (applied[key] ?? defaults[key])) continue;
-      document.documentElement.style.setProperty(
-        key,
-        `${value}${units[key] ?? ''}`
-      );
+      const style = document.documentElement.style;
+      const saved = (original.value ??= {});
+      saved[key] ??= [
+        style.getPropertyValue(key),
+        style.getPropertyPriority(key),
+      ];
+      style.setProperty(key, `${value}${units[key] ?? ''}`);
       applied[key] = value;
     }
   });
