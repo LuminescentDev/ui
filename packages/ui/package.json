@@ -31,7 +31,7 @@
   "scripts": {
     "build": "echo \"No build script specified\" && exit 0",
     "dev": "echo \"No dev script specified\" && exit 0",
-    "test": "echo \"No test specified\" && exit 0"
+    "test": "vp test run"
   },
   "devDependencies": {
     "tailwindcss": "4.3.5"
