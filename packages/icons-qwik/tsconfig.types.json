@@ -7,11 +7,5 @@
     "declarationDir": "lib",
     "noEmit": false
   },
-  "include": ["src"],
-  "exclude": [
-    "src/routes/**",
-    "src/root.tsx",
-    "src/entry.ssr.tsx",
-    "src/entry.dev.tsx"
-  ]
+  "include": ["src/index.ts"]
 }
