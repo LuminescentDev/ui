@@ -50,7 +50,7 @@ const focusOption = sync$((event: KeyboardEvent, button: HTMLButtonElement) => {
   while (option) {
     if (
       option.matches(
-        'button[role="option"]:not([disabled]):not([hidden]):not([aria-disabled="true"])'
+        'button[role="option"]:not([disabled]):not([hidden]):not([inert]):not([aria-hidden="true"]):not([aria-disabled="true"])'
       )
     ) {
       (option as HTMLButtonElement).focus();
@@ -103,6 +103,7 @@ export const SelectMenu = component$<SelectMenuProps>(
         {values.map(({ name, value, custom }, i) => {
           return (
             <button
+              {...btnProps}
               key={i}
               type="button"
               onKeyDown$={[btnProps?.onKeyDown$, focusOption]}

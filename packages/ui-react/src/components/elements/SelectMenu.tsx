@@ -52,7 +52,7 @@ function focusOption(event: React.KeyboardEvent<HTMLButtonElement>) {
   while (option) {
     if (
       option.matches(
-        'button[role="option"]:not([disabled]):not([hidden]):not([aria-disabled="true"])'
+        'button[role="option"]:not([disabled]):not([hidden]):not([inert]):not([aria-hidden="true"]):not([aria-disabled="true"])'
       )
     ) {
       (option as HTMLButtonElement).focus();
