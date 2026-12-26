@@ -80,45 +80,49 @@ const ColorInput = component$(
   }
 );
 
+const defaults = {
+  '--lum-border-radius': 0.5,
+  '--lum-border-superellipse': 2,
+  '--lum-border-mix': 20,
+  '--lum-btn-p-x': 2,
+  '--lum-input-p-x': 1.5,
+  '--lum-depth': 0,
+  '--lum-label-gap': 0.25,
+  '--color-lum-border': 'var(--color-gray-300)',
+  '--color-lum-card-bg': 'var(--color-gray-900)',
+  '--color-lum-input-bg': 'var(--color-gray-800)',
+  '--color-lum-input-hover-bg': 'var(--color-gray-700)',
+  '--color-lum-accent': 'var(--color-blue-500)',
+  '--color-lum-text': 'var(--color-gray-50)',
+  '--color-lum-text-secondary': 'var(--color-gray-400)',
+};
+
+const units: Partial<Record<keyof typeof defaults, string>> = {
+  '--lum-border-radius': 'rem',
+  '--lum-label-gap': 'rem',
+  '--lum-border-mix': '%',
+};
+
 export const Settings = component$(() => {
-  const store = useStore({
-    '--lum-border-radius': 0.375,
-    '--lum-border-superellipse': 1,
-    '--lum-border-mix': 20,
-    '--lum-btn-p-x': 2,
-    '--lum-input-p-x': 1.5,
-    '--lum-depth': 0,
-    '--lum-label-gap': 0.25,
-    '--color-lum-border': 'var(--color-gray-300)',
-    '--color-lum-card-bg': 'var(--color-gray-900)',
-    '--color-lum-input-bg': 'var(--color-gray-800)',
-    '--color-lum-input-hover-bg': 'var(--color-gray-700)',
-    '--color-lum-accent': 'var(--color-blue-500)',
-    '--color-lum-text': 'var(--color-gray-100)',
-    '--color-lum-text-secondary': 'var(--color-gray-400)',
-  });
+  const store = useStore({ ...defaults });
+  const applied = useStore<Record<string, string | number>>(
+    {},
+    { reactive: false }
+  );
 
   useTask$(({ track }) => {
-    for (const key in store) {
-      track(() => store[key as keyof typeof store]);
-    }
+    track(store);
     if (!isBrowser) return;
 
-    // set the CSS variables on the root element
-    Object.keys(store).forEach((key) => {
-      let suffix = '';
-      if (key == '--lum-border-mix') {
-        suffix = '%';
-      }
-      if (key == '--lum-border-radius' || key == '--lum-label-gap') {
-        suffix = 'rem';
-      }
-      console.log(key, store[key as keyof typeof store], suffix);
+    for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
+      const value = store[key];
+      if (value === (applied[key] ?? defaults[key])) continue;
       document.documentElement.style.setProperty(
         key,
-        `${store[key as keyof typeof store]}${suffix}`
+        `${value}${units[key] ?? ''}`
       );
-    });
+      applied[key] = value;
+    }
   });
 
   return (
