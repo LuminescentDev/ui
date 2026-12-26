@@ -1,40 +1,25 @@
 ## Cloudflare Workers
 
-Cloudflare's [wrangler](https://github.com/cloudflare/wrangler) CLI can be used to preview a production build locally. To start a local server, run:
+The docs Worker uses the [workspace Wrangler configuration](../../wrangler.jsonc). Both a preview run from the repository root and the docs package's deploy script use the same Worker and assets.
 
-```
-bun serve
+Run these commands from the repository root to build the docs and check the Worker bundle without uploading it.
+
+```sh
+vp run build
+pnpm --dir packages/ui-docs exec wrangler versions upload --dry-run
 ```
 
-Then visit [http://localhost:8787/](http://localhost:8787/)
+To serve the built site at [http://localhost:8787/](http://localhost:8787/), run `pnpm --dir packages/ui-docs run serve`.
 
 ### Deployments
 
-[Cloudflare Workers](https://workers.cloudflare.com/) can be deployed using the [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/).
-
-If you don't already have an account, then [create a Cloudflare account here](https://dash.cloudflare.com/sign-up/workers-and-pages).
-
-Once authenticated, you can deploy your Worker:
-
-```
-bun deploy
-```
+After authenticating with Cloudflare, run `pnpm run deploy` from the repository root to deploy the built site.
 
 ### Configuration
 
-The `wrangler.jsonc` file contains your Worker configuration. Key settings include:
+The Worker entry point is `packages/ui-docs/dist/_worker.js`. Wrangler serves the remaining files in `packages/ui-docs/dist` through the `ASSET` binding.
 
-- **name**: Your Worker's name
-- **main**: Path to your Worker script (default: `./dist/_worker.js`)
-- **compatibility_date**: The date used for compatibility with the Workers runtime
-- **assets**: Configuration for serving static assets
-- **bindings**: Resources your Worker can interact with (KV, R2, D1, etc.)
-
-After adding any binding, use this command to regenerate the worker-configuration.d.ts file
-
-```
-bun cf-typegen
-```
+After changing bindings in the root `wrangler.jsonc`, run `pnpm --dir packages/ui-docs run cf-typegen` to regenerate `worker-configuration.d.ts`.
 
 For more details, see the [Wrangler configuration documentation](https://developers.cloudflare.com/workers/wrangler/configuration/).
 
