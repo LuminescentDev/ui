@@ -19,8 +19,8 @@ export const Tabs = component$(({ id }: { id: string }) => {
           Tabs
         </h2>
         <h3 class="text-lum-text-secondary text-sm">
-          A tab bar component for switching views or managing tabbed items with
-          optional add and delete actions
+          Use Left and Right to move between tabs, or Home and End to jump to
+          the first or last tab. Press Enter or Space to select the focused tab.
         </h3>
       </Anchor>
 

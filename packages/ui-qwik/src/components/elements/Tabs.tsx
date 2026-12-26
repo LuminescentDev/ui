@@ -1,5 +1,5 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
-import { component$, Slot } from '@qwik.dev/core';
+import { component$, Slot, sync$ } from '@qwik.dev/core';
 import { ButtonContainer } from './ButtonContainer';
 import { Plus } from '~/svg/Plus';
 import { X } from '~/svg/X';
@@ -27,6 +27,39 @@ export const Tabs = component$<TabsProps>(
     onDelete$,
     ...props
   }) => {
+    const focusTab = sync$(
+      (event: KeyboardEvent, button: HTMLButtonElement) => {
+        if (
+          event.defaultPrevented ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return;
+        const { key } = event;
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+
+        const bar = button.parentElement?.parentElement;
+        if (!bar) return;
+        const tabs = Array.from(
+          bar.querySelectorAll<HTMLButtonElement>('[data-lum-tab]')
+        ).filter((tab) => tab.parentElement?.parentElement === bar);
+        const current = tabs.indexOf(button);
+        if (current === -1 || tabs.length < 2) return;
+
+        event.preventDefault();
+        let next = 0;
+        if (key === 'End') next = tabs.length - 1;
+        else if (key !== 'Home') {
+          const rtl = getComputedStyle(bar).direction === 'rtl';
+          const step = (key === 'ArrowRight') !== rtl ? 1 : -1;
+          next = (current + step + tabs.length) % tabs.length;
+        }
+        tabs[next].focus();
+      }
+    );
+
     return (
       <ButtonContainer
         {...props}
@@ -49,6 +82,9 @@ export const Tabs = component$<TabsProps>(
             <Slot name={`before-${tab.value}`} />
             <button
               class="p-0 after:absolute after:inset-0 after:content-['']"
+              data-lum-tab=""
+              aria-pressed={value?.value === tab.value}
+              onKeyDown$={focusTab}
               onClick$={() => onClick$?.(tab)}
             >
               {tab.name}
