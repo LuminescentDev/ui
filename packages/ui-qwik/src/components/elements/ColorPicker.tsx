@@ -66,6 +66,7 @@ export const ColorPicker = component$<ColorPickerProps>(
     horizontal,
     showInput = true,
     opacity,
+    ...props
   }) => {
     const store = useStore(() => pickerState(value));
 
@@ -120,9 +121,13 @@ export const ColorPicker = component$<ColorPickerProps>(
 
     return (
       <div
+        {...props}
         class={{
           'lum-card touch-none p-4': true,
           'flex-col': !horizontal,
+          'grid grid-flow-col grid-cols-[max-content_max-content] items-start':
+            horizontal,
+          'grid-rows-[max-content_auto]': horizontal && opacity,
           ...getClassObject(Class),
         }}
         id={id}
@@ -231,7 +236,12 @@ export const ColorPicker = component$<ColorPickerProps>(
             />
           </div>
         )}
-        <div class="flex w-37.5 flex-wrap justify-between gap-1">
+        <div
+          class={{
+            'flex w-37.5 flex-wrap justify-between gap-1': true,
+            'row-span-2': horizontal && opacity,
+          }}
+        >
           {showInput && (
             <div
               class={{
