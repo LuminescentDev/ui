@@ -2,6 +2,7 @@
 //! Application state and event handlers stay in the caller's GPUI view.
 
 mod controls;
+mod menus;
 mod nav;
 mod number_input;
 mod theme;
@@ -12,6 +13,7 @@ pub use gpui_base::{
     input::{InputEvent, InputState},
     slider::{SliderEvent as RangeEvent, SliderState as RangeState},
 };
+pub use menus::{Dropdown, SelectMenu};
 pub use nav::Nav;
 pub use number_input::{NumberInput, number_state};
 pub use theme::Theme;

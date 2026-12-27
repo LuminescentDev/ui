@@ -12,6 +12,7 @@ run the interactive [preferences example](examples/controls.rs).
 
 ```sh
 cargo run --manifest-path packages/ui-gpui/Cargo.toml --example controls
+cargo run --manifest-path packages/ui-gpui/Cargo.toml --example appearance
 ```
 
 ## In an application
@@ -51,6 +52,9 @@ let panel = ui.card().child(div().child("Preferences")).child(actions);
 | `ButtonContainer`       | `button_container` with `button_item` children                            |
 | `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                  |
 | `NumberInput`           | `number_input` with `cx.new(\|cx\| number_state(window, cx).max(10.))`    |
+| `DropdownButton`        | `dropdown_button` for custom triggers                                     |
+| `Dropdown`              | `dropdown` with `menu_item` rows or arbitrary children                    |
+| `SelectMenu`            | `select_menu` with typed `(value, label)` options and `on_change`         |
 | `Toggle`                | `toggle` or `checkbox`, both with optional round corners                  |
 | `RangeInput`            | `range_input` with `cx.new(\|_\| range_state(min, max, step, initial))`   |
 | `Tabs`                  | `tabs` with `tab` children and manual activation                          |
@@ -61,6 +65,12 @@ parent view. Update your model in the callback and call `cx.notify()`.
 Keep input and range entities on the view between renders to preserve focus,
 selection and drag state. Subscribe to `InputEvent` and `RangeEvent` when
 a change should trigger a side effect.
+
+The [appearance example](examples/appearance.rs) shows both kinds of menus.
+Select menus display the first option when the current value is missing.
+Empty menus are disabled. Use Enter or Space to open the list, arrows or
+Home/End to move focus, Enter or Space to choose, and Escape to cancel.
+Use `.close_on_click(false)` on a dropdown containing a form.
 
 ## Verification
 
