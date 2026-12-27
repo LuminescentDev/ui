@@ -1,12 +1,46 @@
-import { component$, useSignal } from '@qwik.dev/core';
+import { component$, useSignal, useTask$ } from '@qwik.dev/core';
 import type { DocumentHead } from '@qwik.dev/router';
-import { generateLlmsTxt, componentDocs } from '~/components/docs/docsData';
+import { componentDocs } from '~/components/docs/docsData';
 import { Anchor, ButtonContainer } from '@luminescent/ui-qwik';
+import { copyDocumentation } from './copy';
+
+const CopyDocsButton = component$(() => {
+  const status = useSignal<'idle' | 'pending' | 'copied' | 'failed'>('idle');
+
+  useTask$(({ track, cleanup }) => {
+    if (track(() => status.value) !== 'copied') return;
+    const timer = setTimeout(() => {
+      status.value = 'idle';
+    }, 2000);
+    cleanup(() => clearTimeout(timer));
+  });
+
+  return (
+    <button
+      type="button"
+      aria-live="polite"
+      disabled={status.value === 'pending' || status.value === 'copied'}
+      class={{
+        'lum-btn p-2 transition-colors duration-200': true,
+        'lum-bg-green! text-white': status.value === 'copied',
+        'lum-bg-blue': status.value !== 'copied',
+      }}
+      onClick$={async () => {
+        if (status.value === 'pending' || status.value === 'copied') return;
+        status.value = 'pending';
+        status.value = (await copyDocumentation()) ? 'copied' : 'failed';
+      }}
+    >
+      {status.value === 'idle' && 'Copy All AI Docs (Markdown)'}
+      {status.value === 'pending' && 'Copying…'}
+      {status.value === 'copied' && '✓ Copied to Clipboard!'}
+      {status.value === 'failed' && 'Copy failed. Try again'}
+    </button>
+  );
+});
 
 export default component$(() => {
-  const copied = useSignal(false);
   const search = useSignal('');
-  const llmsText = generateLlmsTxt();
 
   const filteredDocs = componentDocs.filter(
     (item) =>
@@ -26,24 +60,7 @@ export default component$(() => {
           </p>
         </div>
         <ButtonContainer class="flex-none">
-          <button
-            class={{
-              'lum-btn p-2 transition-colors duration-200': true,
-              'lum-bg-green! text-white': copied.value,
-              'lum-bg-blue': !copied.value,
-            }}
-            onClick$={() => {
-              void navigator.clipboard.writeText(llmsText);
-              copied.value = true;
-              setTimeout(() => {
-                copied.value = false;
-              }, 2000);
-            }}
-          >
-            {copied.value
-              ? '✓ Copied to Clipboard!'
-              : 'Copy All AI Docs (Markdown)'}
-          </button>
+          <CopyDocsButton />
           <a
             href="/llms.txt"
             target="_blank"
