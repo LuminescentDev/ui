@@ -4,10 +4,13 @@ use gpui::{
     px, rgb, size,
 };
 use gpui_platform::application;
-use luminescent_ui_gpui::{CheckboxState, InputState, RangeState, Root, Theme, range_state};
+use luminescent_ui_gpui::{
+    CheckboxState, InputState, RangeState, Root, Theme, number_state, range_state,
+};
 
 struct Preferences {
     name: Entity<InputState>,
+    repeats: Entity<InputState>,
     size: Entity<RangeState>,
     enabled: bool,
     compact: bool,
@@ -39,6 +42,10 @@ impl Render for Preferences {
                     .child(
                         ui.label("Display name")
                             .child(ui.input("Display name", &self.name)),
+                    )
+                    .child(
+                        ui.label("Repeat count")
+                            .child(ui.number_input("Repeat count", &self.repeats)),
                     )
                     .child(
                         ui.label("Corners").child(
@@ -93,6 +100,8 @@ impl Render for Preferences {
                                     this.compact = false;
                                     this.name
                                         .update(cx, |s, cx| s.set_value("Studio", window, cx));
+                                    this.repeats
+                                        .update(cx, |s, cx| s.set_value("3", window, cx));
                                     this.size.update(cx, |s, cx| s.set_value(60., window, cx));
                                     cx.notify();
                                 },
@@ -110,7 +119,7 @@ impl Render for Preferences {
 fn main() {
     application().run(|cx: &mut App| {
         luminescent_ui_gpui::init(cx);
-        let bounds = Bounds::centered(None, size(px(500.), px(580.)), cx);
+        let bounds = Bounds::centered(None, size(px(500.), px(680.)), cx);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -120,6 +129,8 @@ fn main() {
                 window.set_window_title("Luminescent UI");
                 let view = cx.new(|cx| Preferences {
                     name: cx.new(|cx| InputState::new(window, cx).default_value("Studio")),
+                    repeats: cx
+                        .new(|cx| number_state(window, cx).min(1.).max(10.).default_value("3")),
                     size: cx.new(|_| range_state(0., 100., 5., 60.)),
                     enabled: true,
                     compact: false,

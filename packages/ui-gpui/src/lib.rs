@@ -3,6 +3,7 @@
 
 mod controls;
 mod nav;
+mod number_input;
 mod theme;
 
 pub use controls::{RangeInput, TextInput, range_state};
@@ -12,6 +13,7 @@ pub use gpui_base::{
     slider::{SliderEvent as RangeEvent, SliderState as RangeState},
 };
 pub use nav::Nav;
+pub use number_input::{NumberInput, number_state};
 pub use theme::Theme;
 
 use gpui::{
@@ -67,7 +69,11 @@ impl Theme {
 
     /// The lum-btn utility. Add a label, an icon or both with .child(...).
     pub fn button(self, id: impl Into<ElementId>) -> Button {
-        Button::new(id)
+        self.style_button(Button::new(id))
+    }
+
+    fn style_button(self, button: Button) -> Button {
+        button
             .px_4()
             .py_2()
             .gap_2()

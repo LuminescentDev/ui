@@ -50,6 +50,7 @@ let panel = ui.card().child(div().child("Preferences")).child(actions);
 | `Nav`                   | `nav` with optional `start`, `center`, `end` slots and a floating variant |
 | `ButtonContainer`       | `button_container` with `button_item` children                            |
 | `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                  |
+| `NumberInput`           | `number_input` with `cx.new(\|cx\| number_state(window, cx).max(10.))`    |
 | `Toggle`                | `toggle` or `checkbox`, both with optional round corners                  |
 | `RangeInput`            | `range_input` with `cx.new(\|_\| range_state(min, max, step, initial))`   |
 | `Tabs`                  | `tabs` with `tab` children and manual activation                          |
