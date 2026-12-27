@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { Dropdown } from './Dropdown';
 import type { DropdownProps } from './Dropdown';
 import { getClasses } from '../functions';
@@ -28,6 +29,7 @@ export function SelectMenu({
   customDropdown,
   onChange,
   selectProps,
+  defaultValue,
   btnProps,
   values,
   dropdownBefore,
@@ -41,22 +43,40 @@ export function SelectMenu({
   ...props
 }: SelectMenuProps) {
   const isCustomButton = customDropdownButton || customDropdown;
-  const initialVal =
-    (typeof props.value === 'string' || typeof props.value === 'number'
-      ? props.value
-      : values?.[0]?.value) ?? '';
-
-  const [internalValue, setSelectValue] = useState<string | number>(initialVal);
-  const selectValue = props.value ?? internalValue;
+  const initialValue = String(
+    defaultValue ?? selectProps?.defaultValue ?? values?.[0]?.value ?? ''
+  );
+  const [internalValue, setSelectValue] = useState(initialValue);
+  const controlledValue = props.value ?? selectProps?.value;
+  const requested = String(controlledValue ?? internalValue);
+  const selectedIndex = Math.max(
+    0,
+    values?.findIndex((v) => String(v.value) === requested) ?? -1
+  );
+  const selected = values?.[selectedIndex];
+  const selectValue = String(selected?.value ?? '');
   const selectRef = useRef<HTMLSelectElement>(null);
-  const selected =
-    values?.find((v) => v.value.toString() === selectValue.toString()) ??
-    values?.[0];
+  const disabled = props.disabled || selectProps?.disabled;
+
+  const resetValue = controlledValue === undefined ? initialValue : selectValue;
+  const hasValues = !!values;
+  useEffect(() => {
+    const select = selectRef.current;
+    if (!select) return;
+    return onFormReset(select.form, () => {
+      select.value = resetValue;
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+      setSelectValue(select.value);
+    });
+  }, [hasValues, props.form, selectProps?.form, resetValue]);
 
   const dropdownLabel = (
     <>
       {dropdownBefore}
-      {(isCustomButton || !selected?.name || selected?.custom) && children}
+      {(isCustomButton ||
+        (!selected?.name && selected?.name !== 0) ||
+        selected?.custom) &&
+        children}
       {!isCustomButton && !selected?.custom && selected?.name}
       {dropdownAfter}
     </>
@@ -65,12 +85,17 @@ export function SelectMenu({
   return (
     <Dropdown
       {...props}
+      disabled={disabled}
       panelProps={{ role: 'listbox', ...panelProps }}
       dropdown={dropdownLabel}
       outerContent={
         values && (
           <select
+            name={props.name}
+            form={props.form}
             {...selectProps}
+            disabled={disabled}
+            defaultValue={undefined}
             onChange={(e) => {
               setSelectValue(e.target.value);
               if (onChange) onChange(e);
@@ -92,14 +117,15 @@ export function SelectMenu({
         <button
           key={i}
           {...btnProps}
+          disabled={disabled || btnProps?.disabled}
           type="button"
           role="option"
-          aria-selected={selectValue.toString() === value.toString()}
+          aria-selected={i === selectedIndex}
           data-dismiss-dropdown="true"
           className={getClasses({
             'lum-btn rounded-lum-1 lum-bg-transparent': true,
             'lum-bg-lum-accent/80 hover:lum-bg-lum-accent/100':
-              selectValue.toString() === value.toString(),
+              i === selectedIndex,
             [btnProps?.className ?? '']: !!btnProps?.className,
           })}
           onClick={(e) => {
@@ -111,7 +137,6 @@ export function SelectMenu({
               select.value = value.toString();
               select.dispatchEvent(new Event('change', { bubbles: true }));
             }
-            setSelectValue(value.toString());
           }}
         >
           {renderBefore?.(value)}

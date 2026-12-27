@@ -1,12 +1,15 @@
 import {
+  $,
   component$,
   Fragment,
   PropsOf,
   QRL,
   Slot,
   useSignal,
+  useTask$,
 } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
 import { Dropdown, DropdownProps } from './Dropdown';
 
 interface SelectMenuProps extends Omit<DropdownProps, 'onChange$'> {
@@ -31,23 +34,59 @@ export const SelectMenu = component$<SelectMenuProps>(
     panelProps,
     ...props
   }) => {
-    const selectValue = useSignal(props.value);
+    const selectValue = useSignal(props.value ?? selectProps?.value);
     const selectRef = useSignal<HTMLSelectElement>();
-    const selected =
-      values?.find((v) => v.value === selectValue.value) ?? values?.[0];
+    useTask$(({ track }) => {
+      selectValue.value = track(() => props.value ?? selectProps?.value);
+    });
+    const requested = selectValue.value?.toString();
+    const selectedIndex = Math.max(
+      0,
+      values.findIndex((v) => String(v.value) === requested)
+    );
+    const selected = values[selectedIndex];
+    const selectedValue = selected?.value.toString();
+    const disabled = props.disabled || selectProps?.disabled;
 
     return (
-      <Dropdown panelProps={{ role: 'listbox', ...panelProps }} {...props}>
+      <Dropdown
+        panelProps={{ role: 'listbox', ...panelProps }}
+        {...props}
+        disabled={disabled}
+      >
         <select
           q:slot="outer"
-          onChange$={onChange$}
+          name={props.name}
+          form={props.form}
           {...selectProps}
+          disabled={disabled}
+          value={selectedValue}
+          document:onReset$={[
+            selectProps?.['document:onReset$'],
+            $((event, select) => {
+              afterFormReset(event, select, () => {
+                const initial =
+                  props.value ?? selectProps?.value ?? values[0]?.value;
+                select.value = String(initial ?? '');
+                if (select.selectedIndex < 0) select.selectedIndex = 0;
+                selectValue.value = select.value;
+              });
+            }),
+          ]}
+          onChange$={async (event, element) => {
+            selectValue.value = element.value;
+            await onChange$?.(event, element);
+          }}
           ref={selectRef}
           class="hidden"
         >
           {values.map((value, i) => {
             return (
-              <option key={i} value={value.value}>{`${value.value}`}</option>
+              <option
+                key={i}
+                value={value.value}
+                selected={i === selectedIndex}
+              >{`${value.value}`}</option>
             );
           })}
         </select>
@@ -64,29 +103,34 @@ export const SelectMenu = component$<SelectMenuProps>(
         {values.map(({ name, value, custom }, i) => {
           return (
             <button
+              {...btnProps}
               key={i}
+              disabled={disabled || btnProps?.disabled}
               type="button"
               role="option"
-              aria-selected={selectValue.value === value.toString()}
-              data-dismissDropdown="true"
+              aria-selected={i === selectedIndex}
+              data-dismiss-dropdown="true"
               class={{
                 ...getClassObject(btnProps?.class),
                 'lum-btn rounded-lum-1 lum-bg-transparent': true,
                 'lum-bg-lum-accent/80 hover:lum-bg-lum-accent/100':
-                  selectValue.value === value.toString(),
+                  i === selectedIndex,
               }}
-              onClick$={(e, el) => {
-                // blur the button to remove focus and close the dropdown
-                el.blur();
-
-                // set the value of the select element
-                const select = selectRef.value;
-                if (select) {
-                  select.value = value.toString();
-                  select.dispatchEvent(new Event('change'));
-                }
-                selectValue.value = value.toString();
-              }}
+              onClick$={[
+                btnProps?.onClick$,
+                $((event, button) => {
+                  if (event.defaultPrevented) return;
+                  button.blur();
+                  const select = selectRef.value;
+                  if (select) {
+                    select.value = value.toString();
+                    select.dispatchEvent(
+                      new Event('change', { bubbles: true })
+                    );
+                  }
+                  selectValue.value = value.toString();
+                }),
+              ]}
             >
               <Slot key={i} name={`before-${value}`} />
               {!custom && <>{name}</>}
