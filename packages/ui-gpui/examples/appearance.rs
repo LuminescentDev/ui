@@ -1,18 +1,25 @@
 //! Run with cargo run --example appearance.
 use gpui::{
-    App, Bounds, Context, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*, px,
-    rgb, size,
+    App, Bounds, Context, Entity, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*,
+    px, rgb, size,
 };
 use gpui_platform::application;
-use luminescent_ui_gpui::{Root, Theme};
+use luminescent_ui_gpui::{ColorPickerState, Root, Theme};
 
 struct Appearance {
     radius: u8,
+    accent: Entity<ColorPickerState>,
 }
 
 impl Render for Appearance {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let ui = Theme {
+            accent: self
+                .accent
+                .read(cx)
+                .displayed_color()
+                .unwrap_or_else(|| Theme::default().accent.into())
+                .into(),
             radius: self.radius.into(),
             ..Theme::default()
         };
@@ -24,9 +31,13 @@ impl Render for Appearance {
             .bg(rgb(0x030712))
             .child(
                 ui.card()
-                    .w(px(380.))
+                    .w(px(404.))
                     .child(
                         div()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .child(div().size_4().rounded_full().bg(ui.accent))
                             .text_2xl()
                             .font_weight(FontWeight::BOLD)
                             .child("Appearance"),
@@ -42,10 +53,17 @@ impl Render for Appearance {
                         ),
                     )
                     .child(
+                        ui.label("Accent color")
+                            .child(ui.color_picker(&self.accent).horizontal(true).opacity(true)),
+                    )
+                    .child(
                         ui.dropdown("more", "Actions")
                             .child(ui.menu_item("reset").child("Reset to defaults").on_click(
-                                cx.listener(|view, _, _, cx| {
+                                cx.listener(|view, _, window, cx| {
                                     view.radius = 8;
+                                    view.accent.update(cx, |s, cx| {
+                                        s.set_value(Theme::default().accent, window, cx)
+                                    });
                                     cx.notify();
                                 }),
                             ))
@@ -62,7 +80,7 @@ impl Render for Appearance {
 fn main() {
     application().run(|cx: &mut App| {
         luminescent_ui_gpui::init(cx);
-        let bounds = Bounds::centered(None, size(px(520.), px(560.)), cx);
+        let bounds = Bounds::centered(None, size(px(520.), px(680.)), cx);
         cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -70,7 +88,12 @@ fn main() {
             },
             |window, cx| {
                 window.set_window_title("Luminescent UI");
-                let view = cx.new(|_| Appearance { radius: 8 });
+                let view = cx.new(|cx| Appearance {
+                    radius: 8,
+                    accent: cx.new(|cx| {
+                        ColorPickerState::new(window, cx).default_value(Theme::default().accent)
+                    }),
+                });
                 cx.new(|cx| Root::new(view, window, cx))
             },
         )

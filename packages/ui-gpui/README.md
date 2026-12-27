@@ -50,6 +50,7 @@ let panel = ui.card().child(div().child("Preferences")).child(actions);
 | `lum-card`, `lum-btn`   | `card`, `button`                                                          |
 | `Nav`                   | `nav` with optional `start`, `center`, `end` slots and a floating variant |
 | `ButtonContainer`       | `button_container` with `button_item` children                            |
+| `ColorPicker`           | `color_picker` with a retained `Entity<ColorPickerState>`                 |
 | `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                  |
 | `NumberInput`           | `number_input` with `cx.new(\|cx\| number_state(window, cx).max(10.))`    |
 | `DropdownButton`        | `dropdown_button` for custom triggers                                     |
@@ -71,6 +72,17 @@ Select menus display the first option when the current value is missing.
 Empty menus are disabled. Use Enter or Space to open the list, arrows or
 Home/End to move focus, Enter or Space to choose, and Escape to cancel.
 Use `.close_on_click(false)` on a dropdown containing a form.
+
+The same example creates a color picker with
+`cx.new(|cx| ColorPickerState::new(window, cx).default_value(ui.accent))`.
+Use `.horizontal(true)` to place the palette beside the field,
+`.opacity(true)` for alpha, `.preview(ColorPreview::Top)` to move the
+preview, or `.colors(...)` to supply a custom palette. Use the arrow keys
+on the field and tracks for fine adjustments. Hex edits update
+`displayed_color()` as you type. Enter commits the edit. Subscribe to
+`ColorPickerEvent::Change` for committed colors.
+
+The shuffle icon is from [Lucide](icons/LICENSE).
 
 ## Verification
 
