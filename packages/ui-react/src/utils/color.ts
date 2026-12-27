@@ -32,21 +32,22 @@ export function getBrightness(color: RGBAColor) {
 }
 
 export function hexToRgba(hex: string): RGBAColor {
-  const num = parseInt(hex.replace('#', ''), 16);
-
-  if (num <= 0xffffff) {
-    const r = ((num >> 16) & 255) / 255;
-    const g = ((num >> 8) & 255) / 255;
-    const b = (num & 255) / 255;
-    return { r, g, b };
+  let digits = hex.replace(/^#/, '');
+  if (digits.length === 3 || digits.length === 4) {
+    digits = digits.replace(/./g, '$&$&');
   }
 
-  const r = ((num >> 24) & 255) / 255;
-  const g = ((num >> 16) & 255) / 255;
-  const b = ((num >> 8) & 255) / 255;
-  const a = (num & 255) / 255;
-
-  return { r, g, b, a };
+  // Leading zeroes disappear when parsed, so only the length identifies RGBA.
+  const hasAlpha = digits.length === 8;
+  const num = parseInt(digits, 16);
+  const rgb = hasAlpha ? num >>> 8 : num;
+  const color: RGBAColor = {
+    r: ((rgb >> 16) & 255) / 255,
+    g: ((rgb >> 8) & 255) / 255,
+    b: (rgb & 255) / 255,
+  };
+  if (hasAlpha) color.a = (num & 255) / 255;
+  return color;
 }
 
 export function rgbToHex(color: RGBAColor) {
