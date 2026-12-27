@@ -29,7 +29,7 @@
     "start": "vp dev",
     "dev": "vp dev",
     "build": "tsc -p tsconfig.json && vp build --mode lib && pnpm run build.types",
-    "build.types": "tsc -p tsconfig.types.json --incremental false",
+    "build.types": "tsc -p tsconfig.types.json --incremental false && vp pack",
     "test": "vp test tests",
     "preview": "vp preview"
   },
