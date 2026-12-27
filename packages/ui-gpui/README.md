@@ -13,6 +13,7 @@ run the interactive [preferences example](examples/controls.rs).
 ```sh
 cargo run --manifest-path packages/ui-gpui/Cargo.toml --example controls
 cargo run --manifest-path packages/ui-gpui/Cargo.toml --example appearance
+cargo run --manifest-path packages/ui-gpui/Cargo.toml --example navigation
 ```
 
 ## In an application
@@ -48,7 +49,9 @@ let panel = ui.card().child(div().child("Preferences")).child(actions);
 | Qwik or CSS reference   | GPUI builder                                                              |
 | ----------------------- | ------------------------------------------------------------------------- |
 | `lum-card`, `lum-btn`   | `card`, `button`                                                          |
+| `Anchor`                | `anchor` with an optional copyable `href`                                 |
 | `Nav`                   | `nav` with optional `start`, `center`, `end` slots and a floating variant |
+| `Sidebar`               | `sidebar` with a `title` slot and scrollable children                     |
 | `ButtonContainer`       | `button_container` with `button_item` children                            |
 | `ColorPicker`           | `color_picker` with a retained `Entity<ColorPickerState>`                 |
 | `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                  |
@@ -82,7 +85,13 @@ on the field and tracks for fine adjustments. Hex edits update
 `displayed_color()` as you type. Enter commits the edit. Subscribe to
 `ColorPickerEvent::Change` for committed colors.
 
-The shuffle icon is from [Lucide](icons/LICENSE).
+The [navigation example](examples/navigation.rs) switches to a select menu
+when the sidebar hides below 1024px. Use `.min_window_width(px(0.))` for an
+always-visible sidebar. Place it after the content and set `.right(true)` for
+a right-hand panel. Headings built with `anchor` copy the supplied link on
+activation. Add `.on_click(...)` to handle navigation in your application.
+
+The shuffle and link icons are from [Lucide](icons/LICENSE).
 
 ## Verification
 
