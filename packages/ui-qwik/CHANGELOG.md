@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.1.0 (2026-12-27)
+
+- Add keyboard navigation for tabs, select menus and opacity controls. Support floating sidebars and horizontal color pickers.
+- Keep form controls in sync across resets and parent updates. Fix color opacity, pointer capture, input bounds, focus restoration and listener cleanup.
+- Limit hover measurements to one per frame. Support NodeNext types and CommonJS consumers, and exclude playground modules from the package.
+
 ## [7.0.0](https://github.com/LuminescentDev/ui/compare/v6.7.0...v7.0.0) (2026-10-01)
 
 

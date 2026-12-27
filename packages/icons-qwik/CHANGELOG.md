@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 (2026-12-27)
+
+- Scope SVG definitions to each icon instance and handle empty and single-color gradients.
+- Support NodeNext types and CommonJS consumers, and exclude playground modules from the package.
+
 ## [6.7.0](https://github.com/LuminescentDev/ui/compare/v6.6.3...v6.7.0) (2026-03-09)
 
 ### Features

@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.2.3 (2026-12-27)
+
+- Run the exported CSS and directional radius regression tests through the package test script. Both stylesheets are unchanged from 7.2.2.
+
 ## [7.2.0](https://github.com/LuminescentDev/ui/compare/v7.1.0...v7.2.0) (2026-10-01)
 
 

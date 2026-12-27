@@ -1,5 +1,11 @@
 # Changelog
 
+## 7.1.0 (2026-12-27)
+
+- Add keyboard navigation for tabs and select menus, floating sidebars, and visible keyboard focus for range inputs.
+- Keep form values and labels in sync across resets. Fix input bounds, color opacity, pointer capture, focus restoration and listener cleanup.
+- Limit hover measurements to one per frame. Use the application’s React 19 runtime and support NodeNext type resolution.
+
 ## [7.0.0](https://github.com/LuminescentDev/ui/compare/v6.6.3...v7.0.0) (2026-10-01)
 
 
