@@ -1,4 +1,6 @@
 import type React from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { onFormReset } from '../functions/onFormReset';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { getClasses } from '../functions';
 
@@ -17,17 +19,48 @@ export interface NumberInputProps extends Omit<
   onIncrement?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
+function stepInput(input: HTMLInputElement | null, direction: number) {
+  if (
+    !input ||
+    input.disabled ||
+    input.readOnly ||
+    input.step === 'any' ||
+    !direction
+  )
+    return;
+  const previous = input.value;
+  if (direction > 0) input.stepUp();
+  else input.stepDown();
+  if (input.value !== previous) {
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+}
+
 export function NumberInput({
   input,
   className,
   onDecrement,
   onIncrement,
-  value = 0,
+  value,
+  defaultValue = 0,
   step = 1,
   outerProps,
   btnProps,
   ...props
 }: NumberInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [internalValue, setInternalValue] = useState(() =>
+    defaultValue === '' ? NaN : Number(defaultValue)
+  );
+  useEffect(() => {
+    const field = inputRef.current;
+    if (!field || value !== undefined) return;
+    return onFormReset(field.form, () => setInternalValue(field.valueAsNumber));
+  }, [input, props.form, value]);
+
+  const currentValue = value ?? internalValue;
+  const disabled = props.disabled || props.readOnly || btnProps?.disabled;
+
   return (
     <div
       {...outerProps}
@@ -45,15 +78,15 @@ export function NumberInput({
         })}
         data-action="decrement"
         aria-label="Decrement"
-        disabled={props.min !== undefined ? value <= props.min : false}
+        disabled={
+          disabled ||
+          (!input && !onDecrement) ||
+          (props.min !== undefined && currentValue <= props.min)
+        }
         onClick={(e) => {
+          btnProps?.onClick?.(e);
           if (onDecrement) return onDecrement(e);
-          const siblingInput = e.currentTarget
-            .nextElementSibling as HTMLInputElement;
-          if (siblingInput) {
-            siblingInput.stepDown();
-            siblingInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
+          if (!e.defaultPrevented) stepInput(inputRef.current, -1);
         }}
       >
         <MinusIcon size={20} />
@@ -62,20 +95,22 @@ export function NumberInput({
         <input
           {...props}
           type="number"
+          ref={inputRef}
           value={value}
+          defaultValue={value === undefined ? defaultValue : undefined}
           step={step}
           className={getClasses({
             'lum-input lum-input-p-1 rounded-sm text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none': true,
             [className ?? '']: !!className,
           })}
+          onInput={(e) => {
+            if (value === undefined)
+              setInternalValue(e.currentTarget.valueAsNumber);
+            props.onInput?.(e);
+          }}
           onWheel={(e) => {
-            const inputElement = e.currentTarget;
-            if (e.deltaY < 0) {
-              inputElement.stepUp();
-            } else {
-              inputElement.stepDown();
-            }
-            inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+            props.onWheel?.(e);
+            if (!e.defaultPrevented) stepInput(e.currentTarget, -e.deltaY);
           }}
         />
       )}
@@ -88,15 +123,15 @@ export function NumberInput({
         })}
         data-action="increment"
         aria-label="Increment"
-        disabled={props.max !== undefined ? value >= props.max : false}
+        disabled={
+          disabled ||
+          (!input && !onIncrement) ||
+          (props.max !== undefined && currentValue >= props.max)
+        }
         onClick={(e) => {
+          btnProps?.onClick?.(e);
           if (onIncrement) return onIncrement(e);
-          const siblingInput = e.currentTarget
-            .previousElementSibling as HTMLInputElement;
-          if (siblingInput) {
-            siblingInput.stepUp();
-            siblingInput.dispatchEvent(new Event('input', { bubbles: true }));
-          }
+          if (!e.defaultPrevented) stepInput(inputRef.current, 1);
         }}
       >
         <PlusIcon size={20} />
