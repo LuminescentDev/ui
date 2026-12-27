@@ -1,5 +1,9 @@
 # Luminescent UI for React
 
+Use this package with React 19. Install matching versions of `react` and
+`react-dom` in your application so the components share the same React
+runtime as the renderer.
+
 React components use normal event callbacks and React nodes in place of Qwik
 callbacks and named slots.
 
