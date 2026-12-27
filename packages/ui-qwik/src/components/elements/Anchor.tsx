@@ -19,8 +19,13 @@ export const Anchor = component$<AnchorProps>(({ id, ...props }) => (
     {id && (
       <a
         href={`#${id}`}
-        onClick$={async () => {
-          await navigator.clipboard.writeText(window.location.href);
+        aria-label={`Link to ${id}`}
+        onClick$={async (_, link) => {
+          try {
+            await navigator.clipboard?.writeText(link.href);
+          } catch {
+            // The link still navigates when clipboard permission is denied.
+          }
         }}
       >
         <Link

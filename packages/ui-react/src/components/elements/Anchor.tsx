@@ -20,8 +20,13 @@ export function Anchor({ id, className, children, ...props }: AnchorProps) {
       {id && (
         <a
           href={`#${id}`}
-          onClick={async () => {
-            await navigator.clipboard.writeText(window.location.href);
+          aria-label={`Link to ${id}`}
+          onClick={async (event) => {
+            try {
+              await navigator.clipboard?.writeText(event.currentTarget.href);
+            } catch {
+              // The link still navigates when clipboard permission is denied.
+            }
           }}
         >
           <LinkIcon
