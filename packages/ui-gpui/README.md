@@ -44,14 +44,15 @@ let actions = ui.button_container()
 let panel = ui.card().child(div().child("Preferences")).child(actions);
 ```
 
-| Qwik or CSS reference   | GPUI builder                                                            |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `lum-card`, `lum-btn`   | `card`, `button`                                                        |
-| `ButtonContainer`       | `button_container` with `button_item` children                          |
-| `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                |
-| `Toggle`                | `toggle` or `checkbox`, both with optional round corners                |
-| `RangeInput`            | `range_input` with `cx.new(\|_\| range_state(min, max, step, initial))` |
-| `Tabs`                  | `tabs` with `tab` children and manual activation                        |
+| Qwik or CSS reference   | GPUI builder                                                              |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `lum-card`, `lum-btn`   | `card`, `button`                                                          |
+| `Nav`                   | `nav` with optional `start`, `center`, `end` slots and a floating variant |
+| `ButtonContainer`       | `button_container` with `button_item` children                            |
+| `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                  |
+| `Toggle`                | `toggle` or `checkbox`, both with optional round corners                  |
+| `RangeInput`            | `range_input` with `cx.new(\|_\| range_state(min, max, step, initial))`   |
+| `Tabs`                  | `tabs` with `tab` children and manual activation                          |
 
 Use stable, distinct IDs for siblings and supply accessible names for
 icon-only controls. Switches, checkboxes and tabs are controlled by their

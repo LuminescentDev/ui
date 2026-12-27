@@ -140,3 +140,27 @@ fn native_text_and_range_state_survive_redraws(cx: &mut TestAppContext) {
         10.
     );
 }
+
+#[gpui::test]
+fn nav_keeps_end_actions_on_the_right_when_center_is_empty(cx: &mut TestAppContext) {
+    struct Bar(Rc<Cell<bool>>);
+    impl Render for Bar {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            let ui = Theme::default();
+            let clicked = self.0.clone();
+            div().w(px(320.)).child(
+                ui.nav("nav").start("Home").end(
+                    ui.button("settings")
+                        .child("Settings")
+                        .on_click(move |_, _, _| clicked.set(true)),
+                ),
+            )
+        }
+    }
+
+    cx.update(init);
+    let (view, cx) = cx.add_window_view(|_, _| Bar(Rc::default()));
+    cx.update(|window, cx| window.draw(cx).clear(cx));
+    cx.simulate_click(point(px(290.), px(25.)), Modifiers::default());
+    assert!(view.read_with(cx, |v, _| v.0.get()));
+}
