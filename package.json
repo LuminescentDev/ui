@@ -11,7 +11,8 @@
     "release": "tsx tools/release.ts",
     "start:docs": "pnpm run build && cd packages/ui-docs && pnpm run start",
     "prepare": "vp config",
-    "deploy": "cd packages/ui-docs && pnpm run deploy"
+    "deploy": "cd packages/ui-docs && pnpm run deploy",
+    "test": "vp test run"
   },
   "devDependencies": {
     "@nx/js": "^24.0.0",
@@ -34,5 +35,13 @@
   },
   "engines": {
     "node": "26"
+  },
+  "nx": {
+    "includedScripts": [],
+    "targets": {
+      "test": {
+        "command": "vp test run --dir tests --passWithNoTests"
+      }
+    }
   }
 }

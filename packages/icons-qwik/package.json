@@ -41,7 +41,7 @@
     "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
     "release": "np",
     "start": "vp dev --open --mode ssr",
-    "test": "echo \"No test specified\" && exit 0",
+    "test": "vp test run --config ../../vite.config.ts --passWithNoTests",
     "qwik": "qwik"
   },
   "devDependencies": {

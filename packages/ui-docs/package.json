@@ -28,7 +28,8 @@
     "serve": "wrangler dev",
     "start": "vp dev --mode ssr --host",
     "start.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --forcenode --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
-    "qwik": "qwik"
+    "qwik": "qwik",
+    "test": "vp test run --config ../../vite.config.ts --passWithNoTests"
   },
   "devDependencies": {
     "@luminescent/icons-qwik": "workspace:*",
