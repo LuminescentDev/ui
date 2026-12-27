@@ -1,49 +1,61 @@
-<img src="./branding.png" width="400">
+<img src="./branding.png" width="400" alt="Luminescent UI">
 
-## To use the Luminescent UI Tailwind Library, you need to install the package from npm.
+## Tailwind CSS
+
+In a project using Tailwind CSS v4, install the shared styles.
 
 ```bash
-pnpm install @luminescent/ui
+pnpm add @luminescent/ui
 ```
 
-Once installed, include the following to your tailwind css file
+Import Luminescent UI after Tailwind in your main stylesheet. The package includes
+the theme and utilities such as `lum-btn`, `lum-card`, and `lum-bg-*`.
 
 ```css
+@import 'tailwindcss';
 @import '@luminescent/ui';
-@plugin "@luminescent/ui/lum-bg";
 ```
 
-Once finished, you can use the classes included, shown in the documentation.
+```html
+<button type="button" class="lum-btn lum-bg-lum-accent">Save</button>
+```
 
-### Luminescent UI also provides default formatting for various elements
+See the [component examples](https://ui.luminescent.dev/docs/) for more utilities
+and their variants.
 
-This is mainly for people who would like to easily format Markdown elements, you can add it to your tailwind css file. You can see the formatting in action in the [Markdown Documentation](https://ui.luminescent.dev/docs/markdown).
+### Optional Markdown formatting
+
+To style headings, lists, tables, and other elements, add this import after the
+two above. It applies to the entire stylesheet. See the
+[Markdown examples](https://ui.luminescent.dev/docs/markdown/).
 
 ```css
 @import '@luminescent/ui/formatting';
 ```
 
-## To use the Luminescent UI Qwik Library, you need to install the qwik package from npm in addition to the main package.
+## Qwik and React components
+
+Install the package for your framework alongside `@luminescent/ui`. Add the
+matching `@source` directive after the CSS imports so Tailwind scans the
+component classes. The paths below assume the stylesheet is `src/global.css`.
+Adjust them relative to your stylesheet.
+
+### Qwik
 
 ```bash
-pnpm install @luminescent/ui-qwik
+pnpm add @luminescent/ui-qwik
 ```
-
-Once installed, include the following to your tailwind css file after the previous imports
 
 ```css
-@config "@luminescent/ui-qwik/config";
-@source "../node_modules/@luminescent/ui-qwik";
+@source "../node_modules/@luminescent/ui-qwik/lib";
 ```
 
-## To use the Luminescent UI React Library, you need to install the react package from npm in addition to the main package.
+### React
 
 ```bash
-pnpm install @luminescent/ui-react
+pnpm add @luminescent/ui-react
 ```
 
-Once installed, include the following to your tailwind css file after the previous imports
-
 ```css
-@source "../node_modules/@luminescent/ui-react";
+@source "../node_modules/@luminescent/ui-react/dist";
 ```
