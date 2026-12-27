@@ -19,62 +19,70 @@ interface ColorInputProps extends Omit<PropsOf<'input'>, 'onInput$'> {
 const ColorInput = component$(
   ({ onInput$, color, opacity, id }: ColorInputProps) => {
     const open = useSignal(false);
+    const container = useSignal<HTMLDivElement>();
+    const trigger = useSignal<HTMLButtonElement>();
+
+    useTask$(({ track, cleanup }) => {
+      if (!track(() => open.value)) return;
+      const root = container.value;
+      if (!root) return;
+      const doc = root.ownerDocument;
+      const dismiss = (event: Event) => {
+        if (!event.composedPath().includes(root)) open.value = false;
+      };
+      doc.addEventListener('pointerdown', dismiss);
+      doc.addEventListener('focusin', dismiss);
+      cleanup(() => {
+        doc.removeEventListener('pointerdown', dismiss);
+        doc.removeEventListener('focusin', dismiss);
+      });
+    });
 
     return (
-      <div class="relative flex gap-1">
-        <div
+      <div
+        ref={container}
+        class="relative flex gap-1"
+        onKeyDown$={(event) => {
+          if (event.key === 'Escape' && open.value) {
+            open.value = false;
+            trigger.value?.focus();
+          }
+        }}
+      >
+        <button
+          ref={trigger}
+          type="button"
+          aria-label={`Choose ${id.replace(/-/g, ' ')}`}
+          aria-expanded={open.value}
+          aria-controls={open.value ? `${id}-popup` : undefined}
           class="rounded-lum lum-bg rounded-r-sm p-4"
-          style={{
-            '--bg-color': color,
+          style={{ '--bg-color': color }}
+          onClick$={() => {
+            open.value = !open.value;
           }}
         />
         <input
           id={id}
-          class={{
-            'lum-input lum-input-p-1 rounded-l-sm': true,
-          }}
+          class="lum-input lum-input-p-1 rounded-l-sm"
           value={color}
-          onInput$={(e, el) => {
-            const picker = document.getElementById(`${id}-picker`)!;
-            picker.dataset.value = el.value;
-            picker.dispatchEvent(new Event('input'));
+          onClick$={() => {
+            open.value = true;
           }}
-          onMouseUp$={() => {
-            const picker = document.getElementById(`${id}-picker`)!;
-            picker.dataset.value = color;
-            picker.dispatchEvent(new Event('input'));
-            open.value = !open.value;
-            const abortController = new AbortController();
-            document.addEventListener(
-              'click',
-              (e) => {
-                if (
-                  e.target instanceof HTMLElement &&
-                  !e.target.closest(`#${id}-popup`)
-                ) {
-                  abortController.abort();
-                }
-              },
-              { signal: abortController.signal }
-            );
+          onInput$={async (_, field) => {
+            open.value = false;
+            await onInput$?.(field.value);
           }}
         />
-        <div
-          id={`${id}-popup`}
-          stoppropagation:mousedown
-          class={{
-            'absolute top-full left-0 z-1000 mt-2 flex flex-col gap-2 motion-safe:transition-all': true,
-            'pointer-events-none scale-95 opacity-0': !open.value,
-          }}
-        >
-          <ColorPicker
-            opacity={opacity}
-            id={`${id}-picker`}
-            value={color}
-            onInput$={onInput$}
-            showInput={false}
-          />
-        </div>
+        {open.value && (
+          <div id={`${id}-popup`} class="absolute top-full left-0 z-1000 mt-2">
+            <ColorPicker
+              opacity={opacity}
+              value={color}
+              onInput$={onInput$}
+              showInput={false}
+            />
+          </div>
+        )}
       </div>
     );
   }
