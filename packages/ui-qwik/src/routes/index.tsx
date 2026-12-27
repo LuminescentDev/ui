@@ -8,7 +8,7 @@ import { Sidebar } from '@luminescent/ui-qwik';
 export default component$(() => {
   return (
     <div class="flex min-h-dvh items-stretch gap-12 lg:pl-0 xl:gap-20 xl:pr-0">
-      <Sidebar>
+      <Sidebar aria-label="Documentation">
         <h3 q:slot="title" class="text-lg font-bold">
           Luminescent UI Documentation
         </h3>
@@ -109,11 +109,7 @@ export default component$(() => {
         <Docs.Tabs id="tabs" />
         <Docs.Toggle id="toggle" />
       </section>
-      <Sidebar
-        class={{
-          'border-r-0 border-l': true,
-        }}
-      >
+      <Sidebar position="right" aria-label="Theme settings">
         <h2
           q:slot="title"
           class="text-xl font-bold whitespace-nowrap text-white sm:text-2xl"
