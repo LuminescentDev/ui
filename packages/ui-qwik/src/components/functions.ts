@@ -1,4 +1,4 @@
-import { ClassList } from '@qwik.dev/core';
+import type { ClassList } from '@qwik.dev/core';
 
 export const Hoverable = {
   onMouseMove$: (e: MouseEvent, el: HTMLElement) => {
@@ -18,13 +18,25 @@ export const Hoverable = {
   },
 } as const;
 
-export function getClassObject(Class: ClassList): Record<string, boolean> {
-  return typeof Class === 'string'
-    ? { [Class]: true }
-    : Array.isArray(Class)
-      ? (Object.fromEntries(Class.map((c) => [c, true])) as Record<
-          string,
-          true
-        >)
-      : (Class as Record<string, boolean>);
+export function getClassObject(list: ClassList): Record<string, boolean> {
+  if (!list) return {};
+  if (typeof list === 'string') return { [list]: true };
+
+  const classes = new Map<string, boolean>();
+  function append(item: ClassList) {
+    if (!item) return;
+    if (typeof item === 'string') {
+      classes.set(item, true);
+    } else if (Array.isArray(item)) {
+      for (const child of item) append(child);
+    } else {
+      for (const [name, enabled] of Object.entries(item)) {
+        // Qwik includes a class if any entry in the list enables it.
+        classes.set(name, Boolean(enabled) || classes.get(name) === true);
+      }
+    }
+  }
+
+  append(list);
+  return Object.fromEntries(classes);
 }
