@@ -1,0 +1,73 @@
+# @luminescent/ui-gpui
+
+Rust components styled after [Luminescent UI](../ui/src/index.css) and
+[the Qwik components](../ui-qwik/src/components/elements). The Cargo package
+is `luminescent-ui-gpui`. It uses GPUI 0.3 and the unstyled interaction,
+accessibility and editing primitives from GPUI Base.
+
+## Try it
+
+With a stable Rust toolchain and GPUI's native build dependencies installed,
+run the interactive [preferences example](examples/controls.rs).
+
+```sh
+cargo run --manifest-path packages/ui-gpui/Cargo.toml --example controls
+```
+
+## In an application
+
+Add the library to your application's Cargo dependencies. Pin the Git
+revision in your application's lockfile for reproducible builds.
+
+```toml
+[dependencies]
+gpui = "0.3"
+gpui_platform = { version = "0.3", features = ["x11", "wayland", "font-kit"] }
+luminescent-ui-gpui = { git = "https://github.com/LuminescentDev/ui.git", branch = "qwik-v2" }
+```
+
+Call `luminescent_ui_gpui::init(cx)` once when starting GPUI. Wrap your
+view in `cx.new(|cx| Root::new(view, window, cx))` for keyboard traversal.
+Build components with a copy of `Theme`. You can override the public palette
+and radius fields, then call `theme.init(cx)` in place of the default init.
+
+```rust
+use gpui::{div, prelude::*};
+use luminescent_ui_gpui::Theme;
+
+let ui = Theme::default();
+let actions = ui.button_container()
+    .child(ui.button_item("back").child("Back").on_click(|_, window, _| {
+        window.remove_window();
+    }))
+    .child(ui.button_item("apply").child("Apply").disabled(true));
+let panel = ui.card().child(div().child("Preferences")).child(actions);
+```
+
+| Qwik or CSS reference   | GPUI builder                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `lum-card`, `lum-btn`   | `card`, `button`                                                        |
+| `ButtonContainer`       | `button_container` with `button_item` children                          |
+| `Label` and `lum-input` | `label` and `input` with a retained `Entity<InputState>`                |
+| `Toggle`                | `toggle` or `checkbox`, both with optional round corners                |
+| `RangeInput`            | `range_input` with `cx.new(\|_\| range_state(min, max, step, initial))` |
+| `Tabs`                  | `tabs` with `tab` children and manual activation                        |
+
+Use stable, distinct IDs for siblings and supply accessible names for
+icon-only controls. Switches, checkboxes and tabs are controlled by their
+parent view. Update your model in the callback and call `cx.notify()`.
+Keep input and range entities on the view between renders to preserve focus,
+selection and drag state. Subscribe to `InputEvent` and `RangeEvent` when
+a change should trigger a side effect.
+
+## Verification
+
+The Rust package has dedicated Nx targets so the existing web build can run
+without a Rust toolchain.
+
+```sh
+pnpm nx run @luminescent/ui-gpui:build.gpui
+pnpm nx run @luminescent/ui-gpui:typecheck.gpui
+pnpm nx run @luminescent/ui-gpui:lint.gpui
+pnpm nx run @luminescent/ui-gpui:test.gpui
+```

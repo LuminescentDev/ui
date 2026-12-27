@@ -59,3 +59,12 @@ pnpm add @luminescent/ui-react
 ```css
 @source "../node_modules/@luminescent/ui-react/dist";
 ```
+
+## GPUI components
+
+The [Rust library and interactive example](packages/ui-gpui/README.md) bring
+Luminescent buttons, cards, text inputs, toggles, ranges and tabs to GPUI.
+
+```sh
+cargo run --manifest-path packages/ui-gpui/Cargo.toml --example controls
+```

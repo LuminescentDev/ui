@@ -1,0 +1,17 @@
+[package]
+name = "luminescent-ui-gpui"
+version = "0.1.0"
+edition = "2024"
+description = "Luminescent UI components for Rust and GPUI"
+repository = "https://github.com/LuminescentDev/ui"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[dependencies]
+color = "0.3"
+gpui = "0.3"
+gpui-base = "1.1"
+
+[dev-dependencies]
+gpui = { version = "0.3", features = ["test-support"] }
+gpui_platform = { version = "0.3", features = ["x11", "wayland", "font-kit"] }
