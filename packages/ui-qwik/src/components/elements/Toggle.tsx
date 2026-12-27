@@ -1,5 +1,5 @@
 import type { PropsOf } from '@qwik.dev/core';
-import { component$, Slot } from '@qwik.dev/core';
+import { component$, Slot, useId } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
 
 interface ToggleProps extends Omit<
@@ -13,6 +13,9 @@ interface ToggleProps extends Omit<
 
 export const Toggle = component$<ToggleProps>(
   ({ class: Class, checkbox, round, outerProps, ...props }) => {
+    const generatedId = useId();
+    const id = props.id || generatedId;
+
     return (
       <div
         {...outerProps}
@@ -22,10 +25,11 @@ export const Toggle = component$<ToggleProps>(
         }}
       >
         <label class="relative inline-flex cursor-pointer items-center">
-          <input type="checkbox" {...props} class="peer sr-only" />
+          <input type="checkbox" {...props} id={id} class="peer sr-only" />
           <div
             class={{
-              'peer h-7 duration-300 ease-out peer-focus:border-blue-500 hover:duration-75': true,
+              'peer-focus-visible:outline-lum-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2': true,
+              'peer h-7 duration-300 ease-out hover:duration-75': true,
               "after:absolute after:top-1 after:left-1 after:h-5 after:w-5 after:border after:duration-300 after:ease-out after:content-[''] after:hover:duration-75 after:motion-safe:transition-transform": true,
               'rounded-lum after:rounded-lum-1': !round,
               'rounded-full after:rounded-full': round,
@@ -37,7 +41,7 @@ export const Toggle = component$<ToggleProps>(
           />
         </label>
         <label
-          for={props.id}
+          for={id}
           class="text-lum-text flex gap-2 select-none empty:hidden"
         >
           <Slot />
