@@ -1,9 +1,9 @@
 import type React from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { ShuffleIcon } from 'lucide-react';
 import {
   clamp,
-  getMousePosition,
+  getDragPosition,
   hexToRgba,
   hsvToRgb,
   rgbToHex,
@@ -57,8 +57,6 @@ export function ColorPicker({
   const maxHue = height - 2;
 
   const [colorValue, setColorValue] = useState(value);
-  const dragCleanup = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => () => dragCleanup.current?.(), []);
   const hsvColor = rgbToHsv(hexToRgba(colorValue));
 
   const [huePos, setHuePos] = useState(hsvColor.h * maxHue);
@@ -69,6 +67,8 @@ export function ColorPicker({
   const [sPos, setSPos] = useState(hsvColor.s * width);
 
   useEffect(() => {
+    // A parent echoing our RGB value cannot restore the hue of black or gray.
+    if (value === colorValue) return;
     setColorValue(value);
     const hsv = rgbToHsv(hexToRgba(value));
     setHuePos(hsv.h * maxHue);
@@ -88,97 +88,42 @@ export function ColorPicker({
     if (onInput) onInput(newColor);
   };
 
-  const handleHueMouseDown = (
-    e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
-  ) => {
-    dragCleanup.current?.();
-    const el = e.currentTarget;
-    const hOffset = el.getBoundingClientRect().top;
-    const updateHue = (evt: MouseEvent | TouchEvent) => {
-      const { y } = getMousePosition(evt);
-      const pos = clamp(maxHue - (y - hOffset), 0, maxHue);
-      setHuePos(pos);
-      const h = pos / maxHue;
-      const hsv = rgbToHsv(hexToRgba(colorValue));
-      hsv.h = h;
-      setHueColor(rgbToHex(hsvToRgb({ h, s: 1, v: 1, a: hsv.a })));
-      const hex = rgbToHex(hsvToRgb(hsv));
-      setColorValue(hex);
-      if (onInput) onInput(hex);
-    };
+  const handlePointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    const track = event.currentTarget;
+    const position = getDragPosition(event, track);
+    if (!position) return;
+    if (event.type === 'pointerdown') {
+      event.preventDefault();
+      track.setPointerCapture(event.pointerId);
+    }
 
-    updateHue(e.nativeEvent);
-    const onMove = (evt: MouseEvent | TouchEvent) => updateHue(evt);
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-      window.removeEventListener('touchmove', onMove);
-      window.removeEventListener('touchend', onUp);
+    // Keep the chosen hue even when black or gray has no RGB hue.
+    const hsv = {
+      h: huePos / maxHue,
+      s: sPos / width,
+      v: 1 - bPos / maxHue,
+      a: hsvColor.a,
     };
-    dragCleanup.current = onUp;
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('touchmove', onMove);
-    window.addEventListener('touchend', onUp);
-  };
-
-  const handleSatMouseDown = (
-    e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>
-  ) => {
-    dragCleanup.current?.();
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    const updateSat = (evt: MouseEvent | TouchEvent) => {
-      const { x, y } = getMousePosition(evt);
-      const s = clamp(x - rect.left, 0, width);
-      const b = clamp(maxHue - (y - rect.top), 0, maxHue);
-      setSPos(s);
-      setBPos(maxHue - b);
-
-      const hsv = rgbToHsv(hexToRgba(colorValue));
-      hsv.s = s / width;
-      hsv.v = b / maxHue;
-
-      const hex = rgbToHex(hsvToRgb(hsv));
-      setColorValue(hex);
-      if (onInput) onInput(hex);
-    };
-
-    updateSat(e.nativeEvent);
-    const onMove = (evt: MouseEvent | TouchEvent) => updateSat(evt);
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-      window.removeEventListener('touchmove', onMove);
-      window.removeEventListener('touchend', onUp);
-    };
-    dragCleanup.current = onUp;
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('touchmove', onMove);
-    window.addEventListener('touchend', onUp);
-  };
-
-  const handleOpacityDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    dragCleanup.current?.();
-    const rect = event.currentTarget.getBoundingClientRect();
-    const hsv = rgbToHsv(hexToRgba(colorValue));
-    const update = (clientX: number) => {
-      const a = 1 - clamp((clientX - rect.left) / rect.width, 0, 1);
-      updateColor(rgbToHex(hsvToRgb({ ...hsv, a })));
-    };
-    update(event.clientX);
-    const move = (event: PointerEvent) => update(event.clientX);
-    const cleanup = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', cleanup);
-      window.removeEventListener('pointercancel', cleanup);
-    };
-    dragCleanup.current = cleanup;
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', cleanup);
-    window.addEventListener('pointercancel', cleanup);
+    const { x, y } = position;
+    switch (track.getAttribute('data-channel')) {
+      case 'hue':
+        hsv.h = 1 - y;
+        setHuePos(hsv.h * maxHue);
+        setHueColor(rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1 })));
+        break;
+      case 'saturation':
+        hsv.s = x;
+        hsv.v = 1 - y;
+        setSPos(x * width);
+        setBPos(y * maxHue);
+        break;
+      case 'opacity':
+        hsv.a = 1 - x;
+        break;
+    }
+    const hex = rgbToHex(hsvToRgb(hsv));
+    setColorValue(hex);
+    onInput?.(hex);
   };
 
   return (
@@ -200,8 +145,9 @@ export function ColorPicker({
             height: `${height}px`,
             backgroundColor: hueColor,
           }}
-          onMouseDown={handleSatMouseDown}
-          onTouchStart={handleSatMouseDown}
+          data-channel="saturation"
+          onPointerDown={handlePointer}
+          onPointerMove={handlePointer}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-white to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
@@ -222,8 +168,9 @@ export function ColorPicker({
             background:
               'linear-gradient(to bottom, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000)',
           }}
-          onMouseDown={handleHueMouseDown}
-          onTouchStart={handleHueMouseDown}
+          data-channel="hue"
+          onPointerDown={handlePointer}
+          onPointerMove={handlePointer}
         >
           <div
             className="absolute left-0 h-1.5 w-full -translate-y-1/2 rounded-sm border border-white bg-black/40 shadow-sm"
@@ -245,7 +192,9 @@ export function ColorPicker({
             style={{
               background: `linear-gradient(to right, ${rgbToHex(hsvToRgb({ ...hsvColor, a: 1 }))}, transparent), repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 0 / 8px 8px`,
             }}
-            onPointerDown={handleOpacityDown}
+            data-channel="opacity"
+            onPointerDown={handlePointer}
+            onPointerMove={handlePointer}
             onKeyDown={(event) => {
               if (
                 !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)

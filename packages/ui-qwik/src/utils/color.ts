@@ -1,13 +1,30 @@
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
-export function getMousePosition(e: MouseEvent | TouchEvent) {
-  if (window.TouchEvent && e instanceof TouchEvent) {
-    const touch = e.touches[0];
-    return { x: touch.clientX, y: touch.clientY };
+export function getDragPosition(
+  event: Pick<
+    PointerEvent,
+    'type' | 'button' | 'isPrimary' | 'pointerId' | 'clientX' | 'clientY'
+  >,
+  track: {
+    hasPointerCapture(id: number): boolean;
+    getBoundingClientRect(): Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
   }
-  const mouse = e as MouseEvent;
-  return { x: mouse.clientX, y: mouse.clientY };
+) {
+  if (!event.isPrimary) return;
+  if (
+    event.type === 'pointerdown'
+      ? event.button !== 0
+      : !track.hasPointerCapture(event.pointerId)
+  )
+    return;
+
+  const { left, top, width, height } = track.getBoundingClientRect();
+  if (!width || !height) return;
+  return {
+    x: clamp((event.clientX - left) / width, 0, 1),
+    y: clamp((event.clientY - top) / height, 0, 1),
+  };
 }
 
 export const pad2 = (c: string) => (c.length == 1 ? '0' + c : '' + c);
