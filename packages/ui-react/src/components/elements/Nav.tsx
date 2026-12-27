@@ -1,7 +1,7 @@
 import { MenuIcon } from 'lucide-react';
 import { getClasses } from '../functions';
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ButtonContainer } from './ButtonContainer';
 
 export interface NavProps extends Omit<
@@ -43,29 +43,40 @@ export function Nav({
 }: NavProps) {
   const [menu, setMenu] = useState(false);
 
-  useEffect(() => {
-    if (menu && !nodismiss) {
-      const onClick = (e: PointerEvent) => {
-        // check if near any element that has class 'nav-ignore-dismiss'
-        let el = e.target as HTMLElement | null;
-        while (el) {
-          if (el.classList && el.classList.contains('nav-ignore-dismiss')) {
-            return;
-          }
-          el = el.parentElement;
-        }
+  const trigger = useRef<HTMLButtonElement>(null);
+  const generatedId = useId();
+  const panelId = panelProps?.id ?? generatedId;
 
-        setMenu(false);
-        window.removeEventListener('click', onClick);
-      };
-      window.addEventListener('click', onClick);
-      return () => window.removeEventListener('click', onClick);
+  useEffect(() => {
+    if (!menu) return;
+    if (nohamburger) {
+      setMenu(false);
+      return;
     }
-  }, [menu, nodismiss]);
+    const doc = trigger.current?.ownerDocument;
+    if (nodismiss || !doc) return;
+    const onClick = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.nav-ignore-dismiss')
+      )
+        return;
+      setMenu(false);
+    };
+    doc.addEventListener('click', onClick);
+    return () => doc.removeEventListener('click', onClick);
+  }, [menu, nohamburger, nodismiss]);
 
   return (
     <nav
       {...props}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        if (menu && event.key === 'Escape' && !event.defaultPrevented) {
+          setMenu(false);
+          trigger.current?.focus();
+        }
+      }}
       className={getClasses({
         'top-0 left-0 z-50 flex flex-col': true,
         'w-full': !floating,
@@ -78,6 +89,8 @@ export function Nav({
       {!nohamburger && (
         <div
           {...panelProps}
+          id={panelId}
+          inert={panelProps?.inert || !menu}
           className={getClasses({
             [panelProps?.className ?? '']: !!panelProps?.className,
             'absolute top-full lum-card motion-safe:transition-all sm:hidden max-w-7xl gap-2 px-2 py-4': true,
@@ -152,11 +165,14 @@ export function Nav({
           )}
           {!nohamburger && (
             <button
+              ref={trigger}
+              type="button"
+              aria-controls={panelId}
               name="Navigation Menu"
               title="Navigation Menu"
               aria-expanded={menu}
               className="lum-btn lum-bg-transparent rounded-lum-2 nav-ignore-dismiss p-2 sm:hidden"
-              onClick={() => setMenu(!menu)}
+              onClick={() => setMenu((open) => !open)}
             >
               <MenuIcon size={24} />
             </button>
