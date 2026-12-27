@@ -22,5 +22,5 @@
       "@luminescent/icons-qwik": ["./src/index.ts"]
     }
   },
-  "include": ["src", "../ui-docs/src"]
+  "include": ["src"]
 }
