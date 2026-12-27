@@ -1,5 +1,12 @@
 import type { PropsOf } from '@qwik.dev/core';
-import { component$, Slot, useSignal } from '@qwik.dev/core';
+import {
+  $,
+  component$,
+  Slot,
+  useId,
+  useSignal,
+  useTask$,
+} from '@qwik.dev/core';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 import { getClassObject } from '../functions';
 
@@ -26,18 +33,49 @@ export const Dropdown = component$<DropdownProps>(
     ...props
   }) => {
     const opened = useSignal(false);
+    const trigger = useSignal<HTMLButtonElement>();
+    const generatedId = useId();
+    const panelId = panelProps?.id ?? generatedId;
+
+    useTask$(({ track, cleanup }) => {
+      if (!track(() => opened.value)) return;
+      if (track(() => hover || props.disabled)) {
+        opened.value = false;
+        return;
+      }
+      const button = trigger.value;
+      if (track(() => nocloseonclick) || !button) return;
+      const listener = (event: MouseEvent) => {
+        const path = event.composedPath();
+        if (
+          !path.includes(button) ||
+          path.some(
+            (el) =>
+              el instanceof HTMLElement && el.dataset.dismissDropdown === 'true'
+          )
+        )
+          opened.value = false;
+      };
+      const doc = button.ownerDocument;
+      doc.addEventListener('click', listener);
+      cleanup(() => doc.removeEventListener('click', listener));
+    });
 
     return (
       <div
         {...outerProps}
-        onKeyDown$={(e) => {
-          if (e.key === 'Escape' && opened.value) {
-            opened.value = false;
-          }
-        }}
+        onKeyDown$={[
+          outerProps?.onKeyDown$,
+          $((e) => {
+            if (e.key === 'Escape' && opened.value && !e.defaultPrevented) {
+              opened.value = false;
+              trigger.value?.focus();
+            }
+          }),
+        ]}
         class={{
           'relative touch-manipulation': true,
-          group: hover,
+          group: hover && !props.disabled,
           ...getClassObject(outerProps?.class),
         }}
       >
@@ -46,38 +84,20 @@ export const Dropdown = component$<DropdownProps>(
           {...props}
           id={props.id ? `${props.id}-dropdown` : undefined}
           opened={opened.value}
+          hover={hover}
+          aria-controls={panelId}
           class={{
             'w-full': true,
             ...getClassObject(Class),
           }}
-          onClick$={(e, el) => {
-            if (hover) return; // do not toggle on click if hover is enabled
-            opened.value = !opened.value;
-            if (nocloseonclick) return; // do not close on click if nocloseonclick is true
-            // close on click
-            const listener = (e: MouseEvent) => {
-              // if the dropdown is already closed, remove the listener
-              if (!opened.value)
-                return document.removeEventListener('click', listener);
-
-              // check if the click is outside the button and if the element dismisses the dropdown on click
-              const path = e.composedPath();
-              if (
-                path.includes(el) &&
-                path.some(
-                  (el) =>
-                    el instanceof HTMLElement &&
-                    el.dataset.dismissDropdown !== 'true'
-                )
-              )
-                return;
-
-              // close the dropdown and remove the listener
-              opened.value = false;
-              document.removeEventListener('click', listener);
-            };
-            document.addEventListener('click', listener);
-          }}
+          onClick$={[
+            props.onClick$,
+            $((event, button) => {
+              if (hover || props.disabled || event.defaultPrevented) return;
+              trigger.value = button;
+              opened.value = !opened.value;
+            }),
+          ]}
         >
           <Slot name="dropdown" />
         </DropdownButton>
@@ -91,11 +111,16 @@ export const Dropdown = component$<DropdownProps>(
         )}
         <div
           {...panelProps}
+          id={panelId}
+          inert={
+            panelProps?.inert || props.disabled || (!hover && !opened.value)
+          }
           class={{
             ...getClassObject(panelProps?.class),
             'lum-bg-lum-input-bg absolute z-1000': true,
             'lum-scroll rounded-lum flex max-h-72 transform-gpu flex-col gap-1 overflow-auto border p-1 ease-out select-none motion-safe:transition-all': true,
-            'focus-within:pointer-events-auto focus-within:scale-100 focus-within:opacity-100 focus-within:duration-75': true,
+            'focus-within:pointer-events-auto focus-within:scale-100 focus-within:opacity-100 focus-within:duration-75':
+              hover,
             'backdrop-blur-lg': !noblur,
             'left-0': align === 'left',
             'right-0': align === 'right',

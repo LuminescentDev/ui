@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useId, useRef } from 'react';
 import { DropdownButton } from './DropdownButton';
 import type { DropdownButtonProps } from './DropdownButton';
 import { getClasses } from '../functions';
@@ -33,41 +33,53 @@ export function Dropdown({
   const [opened, setOpened] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
+  const generatedId = useId();
+  const panelId = panelProps?.id ?? generatedId;
+
   useEffect(() => {
-    if (!opened || nocloseonclick || hover) return;
-    const listener = (e: MouseEvent) => {
-      const path = e.composedPath();
-      const isDismissable = path.some(
-        (el) =>
-          el instanceof HTMLElement && el.dataset.dismissDropdown === 'true'
-      );
-      if (isDismissable || !path.includes(triggerRef.current as EventTarget)) {
+    if (!opened) return;
+    if (hover || props.disabled) {
+      setOpened(false);
+      return;
+    }
+    const trigger = triggerRef.current;
+    if (nocloseonclick || !trigger) return;
+    const listener = (event: MouseEvent) => {
+      const path = event.composedPath();
+      if (
+        !path.includes(trigger) ||
+        path.some(
+          (el) =>
+            el instanceof HTMLElement && el.dataset.dismissDropdown === 'true'
+        )
+      )
         setOpened(false);
-      }
     };
-    document.addEventListener('click', listener);
-    return () => document.removeEventListener('click', listener);
-  }, [opened, nocloseonclick, hover]);
+    const doc = trigger.ownerDocument;
+    doc.addEventListener('click', listener);
+    return () => doc.removeEventListener('click', listener);
+  }, [opened, nocloseonclick, hover, props.disabled]);
 
   return (
     <div
       {...outerProps}
       onKeyDown={(e) => {
         outerProps?.onKeyDown?.(e);
-        if (e.key === 'Escape' && opened) {
+        if (e.key === 'Escape' && opened && !e.defaultPrevented) {
           setOpened(false);
+          triggerRef.current?.focus();
         }
       }}
       className={getClasses({
         'relative touch-manipulation': true,
-        group: hover,
+        group: hover && !props.disabled,
         [outerProps?.className ?? '']: !!outerProps?.className,
       })}
     >
       {outerContent}
       <DropdownButton
         {...props}
-        ref={triggerRef}
+        aria-controls={panelId}
         id={props.id ? `${props.id}-dropdown` : undefined}
         opened={opened}
         hover={hover}
@@ -79,7 +91,8 @@ export function Dropdown({
           props.onClick?.(event);
           if (event.defaultPrevented) return;
           if (hover) return;
-          setOpened(!opened);
+          triggerRef.current = event.currentTarget;
+          setOpened((isOpen) => !isOpen);
         }}
       >
         {dropdown ?? children}
@@ -94,10 +107,13 @@ export function Dropdown({
       )}
       <div
         {...panelProps}
+        id={panelId}
+        inert={panelProps?.inert || props.disabled || (!hover && !opened)}
         className={getClasses({
           'lum-bg-lum-input-bg absolute z-1000': true,
           'lum-scroll rounded-lum flex max-h-72 flex-col gap-1 overflow-auto border p-1 ease-out select-none transform-gpu motion-safe:transition-all': true,
-          'focus-within:pointer-events-auto focus-within:scale-100 focus-within:opacity-100 focus-within:duration-75': true,
+          'focus-within:pointer-events-auto focus-within:scale-100 focus-within:opacity-100 focus-within:duration-75':
+            hover,
           'backdrop-blur-lg': !noblur,
           'left-0': align === 'left',
           'right-0': align === 'right',
