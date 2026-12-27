@@ -27,8 +27,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
         </h2>
       </Anchor>
       <div class="flex">
-        <Label for="colorpicker-preview">
-          preview
+        <Label for="colorpicker-preview-dropdown" label="Preview">
           <SelectMenu
             id="colorpicker-preview"
             onChange$={(e, element) =>
@@ -69,7 +68,7 @@ export const ColorPicker = component$(({ id }: { id: string }) => {
       </Toggle>
       <div class="flex">
         <ColorPickerEl
-          id="color-picker"
+          id="color-picker-example"
           preview={store.preview}
           horizontal={store.horizontal}
           showInput={store.showInput}

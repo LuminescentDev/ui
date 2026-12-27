@@ -20,9 +20,9 @@ export const Toggle = component$(({ id }: { id: string }) => {
         </h2>
       </Anchor>
       <div>
-        <label for="card-class">class</label>
+        <label for="toggle-class">class</label>
         <input
-          id="card-class"
+          id="toggle-class"
           class="lum-input w-full"
           placeholder="lum-toggle-bg-gray-800 peer-checked:lum-toggle-bg-blue-500"
           onInput$={(e, el) => (store.class = el.value)}

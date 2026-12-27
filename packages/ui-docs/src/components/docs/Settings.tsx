@@ -158,7 +158,7 @@ export const Settings = component$(() => {
         label={`--lum-border-mix: ${store['--lum-border-mix']}%`}
       >
         <NumberInput
-          id="border-mix"
+          id="lum-border-mix"
           onInput$={(e, el) => {
             store['--lum-border-mix'] = Number(el.value);
           }}

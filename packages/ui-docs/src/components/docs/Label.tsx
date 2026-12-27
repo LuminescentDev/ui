@@ -17,18 +17,14 @@ export const Label = component$(({ id }: { id: string }) => {
       </Anchor>
 
       <LabelEl for="wrapping-element" label="Label">
-        <div id="wrapping-element" class="bg-red-500">
-          Wrapping element
-        </div>
+        <input id="wrapping-element" class="lum-input" />
       </LabelEl>
 
       <textarea
         class="lum-input h-32"
         value={`
 <Label for="wrapping-element" label="Label">
-  <div id="wrapping-element" class="bg-red-500">
-    Wrapping element
-  </div>
+  <input id="wrapping-element" class="lum-input" />
 </Label>`}
       />
     </div>

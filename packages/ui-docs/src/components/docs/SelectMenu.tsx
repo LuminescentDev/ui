@@ -38,8 +38,7 @@ export const SelectMenu = component$(({ id }: { id: string }) => {
         hover
       </Toggle>
       <div class="flex">
-        <Label for="selectmenu-align">
-          align
+        <Label for="selectmenu-align-dropdown" label="Align">
           <SelectMenuEl
             id="selectmenu-align"
             onChange$={(e, element) =>
@@ -54,8 +53,7 @@ export const SelectMenu = component$(({ id }: { id: string }) => {
         </Label>
       </div>
       <div class="flex">
-        <Label for="selectmenu-input">
-          Select Menu
+        <Label for="selectmenu-input-dropdown" label="Select Menu">
           <SelectMenuEl
             id="selectmenu-input"
             values={[
