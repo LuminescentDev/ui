@@ -46,7 +46,7 @@ export const Nav = component$(({ id }: { id: string }) => {
         value={store.colorClass}
         placeholder="lum-bg-lum-card-bg"
       />
-      <div class="lum-card relative h-40">
+      <div class="lum-card relative h-40 transform-gpu overflow-auto max-sm:p-2">
         <NavEl
           floating={store.floating}
           fixed={store.fixed}
