@@ -72,6 +72,7 @@ impl Theme {
             label: label.into(),
             theme: self,
             state: state.clone(),
+            compact: false,
         }
     }
 
@@ -95,6 +96,15 @@ pub struct TextInput {
     label: SharedString,
     theme: Theme,
     state: Entity<InputState>,
+    compact: bool,
+}
+
+impl TextInput {
+    /// Use the small text and tighter padding of the color picker's hex field.
+    pub fn compact(mut self, compact: bool) -> Self {
+        self.compact = compact;
+        self
+    }
 }
 
 impl RenderOnce for TextInput {
@@ -118,6 +128,7 @@ impl RenderOnce for TextInput {
             .rounded(px(theme.radius))
             .text_base()
             .line_height(px(24.))
+            .when(self.compact, |d| d.p_1().text_xs().line_height(px(18.)))
             .text_color(theme.text)
             .bg(theme.input)
             .border_1()
