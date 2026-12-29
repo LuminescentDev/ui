@@ -1,10 +1,8 @@
 //! Resize below 1024px to switch from the sidebar to a menu.
-use gpui::{
-    App, Bounds, Context, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*, px,
-    rgb, size,
-};
-use gpui_platform::application;
-use luminescent_ui_gpui::{Root, Theme};
+mod support;
+
+use gpui::{Context, FontWeight, Window, div, prelude::*, px, rgb, size};
+use luminescent_ui_gpui::Theme;
 
 const SECTIONS: [(&str, &str, &str); 3] = [
     (
@@ -114,23 +112,6 @@ impl Render for Guide {
     }
 }
 
-fn main() {
-    application().run(|cx: &mut App| {
-        luminescent_ui_gpui::init(cx);
-        let bounds = Bounds::centered(None, size(px(1060.), px(520.)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..Default::default()
-            },
-            |window, cx| {
-                window.set_window_title("Luminescent UI");
-                let view = cx.new(|_| Guide::default());
-                cx.new(|cx| Root::new(view, window, cx))
-            },
-        )
-        .detach_and_log_err(cx);
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
-        cx.activate(true);
-    });
+fn main() -> std::process::ExitCode {
+    support::run(size(px(1060.), px(520.)), |_, _| Guide::default())
 }

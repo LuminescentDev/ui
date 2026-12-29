@@ -16,6 +16,10 @@ cargo run --manifest-path packages/ui-gpui/Cargo.toml --example appearance
 cargo run --manifest-path packages/ui-gpui/Cargo.toml --example navigation
 ```
 
+The examples share a [window setup helper](examples/support/mod.rs).
+It initializes the theme, wraps the view in `Root` and reports startup
+errors. Run the examples from a graphical session.
+
 ## In an application
 
 Add the library to your application's Cargo dependencies. Pin the Git
