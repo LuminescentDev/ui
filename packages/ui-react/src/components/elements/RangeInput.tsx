@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { onFormReset } from '../functions/onFormReset';
+import { rangeStep, rangeValue } from '../../../../ui/src/range.mjs';
 import { getClasses } from '../functions';
 
 export interface RangeInputProps extends Omit<
@@ -17,7 +18,7 @@ export function RangeInput({
   value,
   min: minimum = 0,
   max: maximum = 10,
-  step = 1,
+  step: requestedStep = 1,
   defaultValue,
   onInput,
   outerProps,
@@ -34,10 +35,8 @@ export function RangeInput({
     return onFormReset(field.form, () => setInternalValue(initialValue));
   }, [initialValue, props.form, value]);
 
-  const next = value ?? internalValue;
-  const currentValue = Number.isFinite(next)
-    ? Math.max(min, Math.min(max, next))
-    : min;
+  const step = rangeStep(requestedStep);
+  const currentValue = rangeValue(value ?? internalValue, min, max, step);
   const span = max - min;
   const filledPercentage = span > 0 ? ((currentValue - min) / span) * 100 : 0;
   const intervals = span / Number(step);

@@ -1,5 +1,12 @@
 import type { PropsOf } from '@qwik.dev/core';
-import { $, component$, useSignal, useStyles$ } from '@qwik.dev/core';
+import {
+  $,
+  component$,
+  useComputed$,
+  useSignal,
+  useStyles$,
+} from '@qwik.dev/core';
+import { stepInput, stepMaximum } from '../../../../ui/src/range.mjs';
 import { Plus } from '../../svg/Plus';
 import { Minus } from '../../svg/Minus';
 import { getClassObject } from '../functions';
@@ -9,6 +16,7 @@ interface BaseNumberInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
   'type'
 > {
+  form?: string;
   value?: number;
   min?: number;
   max?: number;
@@ -30,23 +38,6 @@ type NumberInputProps = BaseNumberInputProps &
         onIncrement$: PropsOf<'button'>['onClick$'];
       }
   );
-
-function stepInput(input: HTMLInputElement | null, direction: number) {
-  if (
-    !input ||
-    input.disabled ||
-    input.readOnly ||
-    input.step === 'any' ||
-    !direction
-  )
-    return;
-  const previous = input.value;
-  if (direction > 0) input.stepUp();
-  else input.stepDown();
-  if (input.value !== previous) {
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-}
 
 export const NumberInput = component$<NumberInputProps>(
   ({
@@ -71,9 +62,15 @@ export const NumberInput = component$<NumberInputProps>(
     }
   `);
 
+    // Track bounds without writing back to the uncontrolled field while the
+    // user is typing a sign, decimal point or incomplete exponent.
     const internalValue = useSignal(0);
-    const currentValue = value ?? internalValue.value;
+    const currentValue = useComputed$(() => value ?? internalValue.value);
     const disabled = props.disabled || props.readOnly || btnProps?.disabled;
+    const max =
+      input && !onIncrement$
+        ? stepMaximum(props.max, props.min ?? value ?? 0, step)
+        : props.max;
 
     const handleStep = $((event: Event, button: HTMLButtonElement) => {
       if (event.defaultPrevented) return;
@@ -92,8 +89,8 @@ export const NumberInput = component$<NumberInputProps>(
         }}
       >
         <button
-          type="button"
           {...btnProps}
+          type="button"
           class={{
             'lum-btn rounded-r-sm p-2': true,
             ...getClassObject(btnProps?.class),
@@ -101,7 +98,8 @@ export const NumberInput = component$<NumberInputProps>(
           data-action="decrement"
           aria-label="Decrement"
           disabled={
-            disabled || (props.min !== undefined && currentValue <= props.min)
+            disabled ||
+            (props.min !== undefined && currentValue.value <= props.min)
           }
           onClick$={[btnProps?.onClick$, onDecrement$ ?? handleStep]}
         >
@@ -133,16 +131,11 @@ export const NumberInput = component$<NumberInputProps>(
               }),
               props.onInput$,
             ]}
-            preventdefault:wheel={!props.disabled && !props.readOnly}
-            onWheel$={[
-              props.onWheel$,
-              $((e, element) => stepInput(element, -e.deltaY)),
-            ]}
           />
         )}
         <button
-          type="button"
           {...btnProps}
+          type="button"
           class={{
             'lum-btn rounded-l-sm p-2': true,
             ...getClassObject(btnProps?.class),
@@ -150,7 +143,7 @@ export const NumberInput = component$<NumberInputProps>(
           data-action="increment"
           aria-label="Increment"
           disabled={
-            disabled || (props.max !== undefined && currentValue >= props.max)
+            disabled || (max !== undefined && currentValue.value >= max)
           }
           onClick$={[btnProps?.onClick$, onIncrement$ ?? handleStep]}
         >

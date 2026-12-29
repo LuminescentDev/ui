@@ -6,6 +6,7 @@ interface ToggleProps extends Omit<
   PropsOf<'input'> & { type: 'checkbox' },
   'bind:checked' | 'type' | 'children'
 > {
+  form?: string;
   checkbox?: boolean;
   round?: boolean;
   outerProps?: PropsOf<'div'>;

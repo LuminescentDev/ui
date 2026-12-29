@@ -124,7 +124,7 @@ const catalog: ExampleSource[] = [
     name: 'ColorPicker',
     category: 'Qwik / React Components',
     description:
-      'Choose a hex color with optional alpha using the hue and saturation controls.',
+      'Drag to choose a color, or Tab through saturation, brightness, hue and optional opacity. Use arrow keys to adjust each channel, Home for its minimum and End for its maximum.',
     props: [
       {
         name: 'value',
@@ -135,6 +135,13 @@ const catalog: ExampleSource[] = [
         name: 'onInput$ / onInput',
         type: '(color: string) => void',
         description: 'Receive the selected hex color',
+      },
+      {
+        name: 'showInput',
+        type: 'boolean',
+        default: 'true',
+        description:
+          'Show the hex field. Keyboard controls remain available when hidden.',
       },
       {
         name: 'opacity',
@@ -350,7 +357,7 @@ const catalog: ExampleSource[] = [
     name: 'NumberInput',
     category: 'Qwik / React Components',
     description:
-      'Stepper numeric input component with increment (+) and decrement (-) buttons.',
+      'Number field with increment and decrement buttons. Step buttons never submit the form. Mouse wheel behavior follows the browser’s native number input.',
     props: [
       {
         name: 'value',
@@ -371,7 +378,8 @@ const catalog: ExampleSource[] = [
         name: 'step',
         type: 'number',
         default: '1',
-        description: 'Step increment value',
+        description:
+          'Distance between valid values. With min 0, max 10 and step 3, the last button step is 9.',
       },
       {
         name: 'input',
@@ -408,7 +416,8 @@ const catalog: ExampleSource[] = [
     id: 'range-input',
     name: 'RangeInput',
     category: 'Qwik / React Components',
-    description: 'Dynamic range slider input component.',
+    description:
+      'Range slider with a thumb and value label that follow the native input.',
     props: [
       {
         name: 'value',
@@ -423,7 +432,13 @@ const catalog: ExampleSource[] = [
       {
         name: 'max',
         type: 'number',
-        description: 'Maximum slider value',
+        description: 'Upper bound. The last selectable step may be lower.',
+      },
+      {
+        name: 'step',
+        type: "number | 'any'",
+        description:
+          'Step size from min. Defaults to 1. Use any for a continuous range.',
       },
       {
         name: 'onInput$ / onInput',
@@ -453,7 +468,7 @@ const catalog: ExampleSource[] = [
     name: 'SelectMenu',
     category: 'Qwik / React Components',
     description:
-      'Custom dropdown select menu with support for icons, custom option slots, and placement alignment.',
+      'A dropdown with a native form field. Press Enter, Space, Arrow Up or Arrow Down to focus the selected option. Move with the arrows, Home or End. Press Enter or Space to choose, or Escape to cancel. Tab moves to extra controls or leaves the menu.',
     props: [
       {
         name: 'values',

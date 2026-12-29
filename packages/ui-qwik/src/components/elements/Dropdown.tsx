@@ -7,6 +7,7 @@ import {
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
+import { focusListbox, watchDropdown } from '../../../../ui/src/dropdown.mjs';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 import { getClassObject } from '../functions';
 
@@ -36,29 +37,17 @@ export const Dropdown = component$<DropdownProps>(
     const trigger = useSignal<HTMLButtonElement>();
     const generatedId = useId();
     const panelId = panelProps?.id ?? generatedId;
+    const listbox = panelProps?.role === 'listbox';
 
     useTask$(({ track, cleanup }) => {
       if (!track(() => opened.value)) return;
-      if (track(() => hover || props.disabled)) {
+      if (track(() => (hover && !listbox) || props.disabled)) {
         opened.value = false;
         return;
       }
       const button = trigger.value;
       if (track(() => nocloseonclick) || !button) return;
-      const listener = (event: MouseEvent) => {
-        const path = event.composedPath();
-        if (
-          !path.includes(button) ||
-          path.some(
-            (el) =>
-              el instanceof HTMLElement && el.dataset.dismissDropdown === 'true'
-          )
-        )
-          opened.value = false;
-      };
-      const doc = button.ownerDocument;
-      doc.addEventListener('click', listener);
-      cleanup(() => doc.removeEventListener('click', listener));
+      cleanup(watchDropdown(button, () => (opened.value = false)));
     });
 
     return (
@@ -81,7 +70,7 @@ export const Dropdown = component$<DropdownProps>(
       >
         <Slot name="outer" />
         <DropdownButton
-          aria-haspopup={panelProps?.role === 'listbox' ? 'listbox' : 'true'}
+          aria-haspopup={listbox ? 'listbox' : 'true'}
           {...props}
           id={props.id ? `${props.id}-dropdown` : undefined}
           opened={opened.value}
@@ -94,9 +83,18 @@ export const Dropdown = component$<DropdownProps>(
           onClick$={[
             props.onClick$,
             $((event, button) => {
-              if (hover || props.disabled || event.defaultPrevented) return;
+              if (props.disabled || event.defaultPrevented) return;
+              const keyboard =
+                listbox &&
+                !panelProps?.inert &&
+                event.detail === 0 &&
+                button.matches(':focus');
+              if (hover && !keyboard) return;
               trigger.value = button;
-              opened.value = !opened.value;
+              if (keyboard) {
+                opened.value = true;
+                focusListbox(button);
+              } else opened.value = !opened.value;
             }),
           ]}
         >

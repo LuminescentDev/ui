@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useState, useEffect, useId, useRef } from 'react';
+import { focusListbox, watchDropdown } from '../../../../ui/src/dropdown.mjs';
 import { DropdownButton } from './DropdownButton';
 import type { DropdownButtonProps } from './DropdownButton';
 import { getClasses } from '../functions';
@@ -35,30 +36,18 @@ export function Dropdown({
 
   const generatedId = useId();
   const panelId = panelProps?.id ?? generatedId;
+  const listbox = panelProps?.role === 'listbox';
 
   useEffect(() => {
     if (!opened) return;
-    if (hover || props.disabled) {
+    if ((hover && !listbox) || props.disabled) {
       setOpened(false);
       return;
     }
     const trigger = triggerRef.current;
     if (nocloseonclick || !trigger) return;
-    const listener = (event: MouseEvent) => {
-      const path = event.composedPath();
-      if (
-        !path.includes(trigger) ||
-        path.some(
-          (el) =>
-            el instanceof HTMLElement && el.dataset.dismissDropdown === 'true'
-        )
-      )
-        setOpened(false);
-    };
-    const doc = trigger.ownerDocument;
-    doc.addEventListener('click', listener);
-    return () => doc.removeEventListener('click', listener);
-  }, [opened, nocloseonclick, hover, props.disabled]);
+    return watchDropdown(trigger, () => setOpened(false));
+  }, [opened, nocloseonclick, hover, listbox, props.disabled]);
 
   return (
     <div
@@ -78,7 +67,7 @@ export function Dropdown({
     >
       {outerContent}
       <DropdownButton
-        aria-haspopup={panelProps?.role === 'listbox' ? 'listbox' : 'true'}
+        aria-haspopup={listbox ? 'listbox' : 'true'}
         {...props}
         aria-controls={panelId}
         id={props.id ? `${props.id}-dropdown` : undefined}
@@ -90,10 +79,18 @@ export function Dropdown({
         })}
         onClick={(event) => {
           props.onClick?.(event);
-          if (event.defaultPrevented) return;
-          if (hover) return;
+          if (event.defaultPrevented || props.disabled) return;
+          const keyboard =
+            listbox &&
+            !panelProps?.inert &&
+            event.detail === 0 &&
+            event.currentTarget.matches(':focus');
+          if (hover && !keyboard) return;
           triggerRef.current = event.currentTarget;
-          setOpened((isOpen) => !isOpen);
+          if (keyboard) {
+            setOpened(true);
+            focusListbox(event.currentTarget);
+          } else setOpened((isOpen) => !isOpen);
         }}
       >
         {dropdown ?? children}

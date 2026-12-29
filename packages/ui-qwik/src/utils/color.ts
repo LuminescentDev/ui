@@ -9,13 +9,14 @@ export function getDragPosition(
   track: {
     hasPointerCapture(id: number): boolean;
     getBoundingClientRect(): Pick<DOMRect, 'top' | 'left' | 'width' | 'height'>;
-  }
+  },
+  captured?: boolean
 ) {
   if (!event.isPrimary) return;
   if (
     event.type === 'pointerdown'
       ? event.button !== 0
-      : !track.hasPointerCapture(event.pointerId)
+      : !(captured ?? track.hasPointerCapture(event.pointerId))
   )
     return;
 

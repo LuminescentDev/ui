@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { onFormReset } from '../functions/onFormReset';
+import { stepInput, stepMaximum } from '../../../../ui/src/range.mjs';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { getClasses } from '../functions';
 
@@ -17,23 +18,6 @@ export interface NumberInputProps extends Omit<
   btnProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
   onDecrement?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onIncrement?: (e: React.MouseEvent<HTMLButtonElement>) => void;
-}
-
-function stepInput(input: HTMLInputElement | null, direction: number) {
-  if (
-    !input ||
-    input.disabled ||
-    input.readOnly ||
-    input.step === 'any' ||
-    !direction
-  )
-    return;
-  const previous = input.value;
-  if (direction > 0) input.stepUp();
-  else input.stepDown();
-  if (input.value !== previous) {
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  }
 }
 
 export function NumberInput({
@@ -60,6 +44,10 @@ export function NumberInput({
 
   const currentValue = value ?? internalValue;
   const disabled = props.disabled || props.readOnly || btnProps?.disabled;
+  const max =
+    input && !onIncrement
+      ? stepMaximum(props.max, props.min ?? value ?? Number(defaultValue), step)
+      : props.max;
 
   return (
     <div
@@ -70,8 +58,8 @@ export function NumberInput({
       })}
     >
       <button
-        type="button"
         {...btnProps}
+        type="button"
         className={getClasses({
           'lum-btn rounded-r-sm p-2': true,
           [btnProps?.className ?? '']: !!btnProps?.className,
@@ -108,15 +96,11 @@ export function NumberInput({
               setInternalValue(e.currentTarget.valueAsNumber);
             props.onInput?.(e);
           }}
-          onWheel={(e) => {
-            props.onWheel?.(e);
-            if (!e.defaultPrevented) stepInput(e.currentTarget, -e.deltaY);
-          }}
         />
       )}
       <button
-        type="button"
         {...btnProps}
+        type="button"
         className={getClasses({
           'lum-btn rounded-l-sm p-2': true,
           [btnProps?.className ?? '']: !!btnProps?.className,
@@ -126,7 +110,7 @@ export function NumberInput({
         disabled={
           disabled ||
           (!input && !onIncrement) ||
-          (props.max !== undefined && currentValue >= props.max)
+          (max !== undefined && currentValue >= max)
         }
         onClick={(e) => {
           btnProps?.onClick?.(e);

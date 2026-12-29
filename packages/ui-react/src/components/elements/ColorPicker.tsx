@@ -2,7 +2,6 @@ import type React from 'react';
 import { useState, useEffect } from 'react';
 import { ShuffleIcon } from 'lucide-react';
 import {
-  clamp,
   getDragPosition,
   hexToRgba,
   hsvToRgb,
@@ -10,6 +9,12 @@ import {
   rgbToHsv,
   getBrightness,
 } from '../../utils/color';
+import {
+  type ColorAxis,
+  channelSlider,
+  dragChannels,
+  pickerState,
+} from '../../../../ui/src/picker.mjs';
 import { getClasses } from '../functions';
 
 export interface ColorPickerProps extends Omit<
@@ -54,76 +59,71 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const height = 150;
   const width = height - 25;
-  const maxHue = height - 2;
 
-  const [colorValue, setColorValue] = useState(value);
-  const hsvColor = rgbToHsv(hexToRgba(colorValue));
-
-  const [huePos, setHuePos] = useState(hsvColor.h * maxHue);
-  const [hueColor, setHueColor] = useState(
-    rgbToHex(hsvToRgb({ h: hsvColor.h, s: 1, v: 1 }))
+  const [color, setColor] = useState(() =>
+    pickerState(value, rgbToHsv(hexToRgba(value)))
   );
-  const [bPos, setBPos] = useState((1 - hsvColor.v) * maxHue);
-  const [sPos, setSPos] = useState(hsvColor.s * width);
+  const colorValue = color.value;
+  const hueColor = rgbToHex(hsvToRgb({ h: color.h, s: 1, v: 1 }));
 
   useEffect(() => {
-    // A parent echoing our RGB value cannot restore the hue of black or gray.
-    if (value === colorValue) return;
-    setColorValue(value);
-    const hsv = rgbToHsv(hexToRgba(value));
-    setHuePos(hsv.h * maxHue);
-    setHueColor(rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1, a: hsv.a })));
-    setSPos(hsv.s * width);
-    setBPos((1 - hsv.v) * maxHue);
-  }, [value, maxHue, width]);
+    setColor((current) =>
+      current.value === value
+        ? current
+        : pickerState(value, rgbToHsv(hexToRgba(value)), current)
+    );
+  }, [value]);
 
   const updateColor = (newColor: string) => {
     if (!/^#[0-9a-f]{0,8}$/i.test(newColor)) return;
-    setColorValue(newColor);
-    const hsv = rgbToHsv(hexToRgba(newColor));
-    setHuePos(hsv.h * maxHue);
-    setHueColor(rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1, a: hsv.a })));
-    setSPos(hsv.s * width);
-    setBPos((1 - hsv.v) * maxHue);
-    if (onInput) onInput(newColor);
+    setColor(pickerState(newColor, rgbToHsv(hexToRgba(newColor)), color));
+    onInput?.(newColor);
+  };
+
+  const setChannels = (channels: Partial<Record<ColorAxis, number>>) => {
+    const next = { ...color, ...channels };
+    next.value = rgbToHex(hsvToRgb(next));
+    setColor(next);
+    onInput?.(next.value);
   };
 
   const handlePointer = (event: React.PointerEvent<HTMLDivElement>) => {
     const track = event.currentTarget;
     const position = getDragPosition(event, track);
     if (!position) return;
+    const channels = dragChannels(track.getAttribute('data-channel'), position);
+    if (!channels) return;
     if (event.type === 'pointerdown') {
       event.preventDefault();
       track.setPointerCapture(event.pointerId);
     }
+    setChannels(channels);
+  };
 
-    // Keep the chosen hue even when black or gray has no RGB hue.
-    const hsv = {
-      h: huePos / maxHue,
-      s: sPos / width,
-      v: 1 - bPos / maxHue,
-      a: hsvColor.a,
-    };
-    const { x, y } = position;
-    switch (track.getAttribute('data-channel')) {
-      case 'hue':
-        hsv.h = 1 - y;
-        setHuePos(hsv.h * maxHue);
-        setHueColor(rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1 })));
-        break;
-      case 'saturation':
-        hsv.s = x;
-        hsv.v = 1 - y;
-        setSPos(x * width);
-        setBPos(y * maxHue);
-        break;
-      case 'opacity':
-        hsv.a = 1 - x;
-        break;
-    }
-    const hex = rgbToHex(hsvToRgb(hsv));
-    setColorValue(hex);
-    onInput?.(hex);
+  const slider = (axis: ColorAxis) => {
+    const props = channelSlider(axis, color);
+    return (
+      <span className="pointer-events-none absolute inset-0 rounded-sm">
+        <input
+          type="range"
+          className="peer sr-only"
+          {...props}
+          onChange={(e) =>
+            setChannels({ [axis]: e.currentTarget.valueAsNumber / props.max })
+          }
+        />
+        <span
+          aria-hidden="true"
+          className="peer-focus-visible:outline-lum-accent absolute inset-0 z-10 hidden rounded-sm peer-focus-visible:block peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+        >
+          <span
+            className={`absolute bottom-full mb-1 rounded-sm bg-black px-1 text-xs whitespace-nowrap text-white ${axis === 'h' ? 'right-0' : 'left-0'}`}
+          >
+            {props['aria-label']} {props['aria-valuetext']}
+          </span>
+        </span>
+      </span>
+    );
   };
 
   return (
@@ -131,7 +131,7 @@ export function ColorPicker({
       {...props}
       id={id}
       className={getClasses({
-        'lum-card touch-none gap-4 p-4': true,
+        'lum-card gap-4 p-4': true,
         'flex-col': !horizontal,
         'flex-row': horizontal,
         [className ?? '']: !!className,
@@ -141,6 +141,7 @@ export function ColorPicker({
         <div
           className="relative cursor-pointer rounded-sm"
           style={{
+            touchAction: 'none',
             width: `${width}px`,
             height: `${height}px`,
             backgroundColor: hueColor,
@@ -149,13 +150,15 @@ export function ColorPicker({
           onPointerDown={handlePointer}
           onPointerMove={handlePointer}
         >
+          {slider('s')}
+          {slider('v')}
           <div className="absolute inset-0 bg-gradient-to-r from-white to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
           <div
             className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-sm"
             style={{
-              left: `${sPos}px`,
-              top: `${bPos}px`,
+              left: `${color.s * 100}%`,
+              top: `${(1 - color.v) * 100}%`,
               backgroundColor: colorValue,
             }}
           />
@@ -164,6 +167,7 @@ export function ColorPicker({
         <div
           className="relative h-full w-5 cursor-pointer rounded-sm"
           style={{
+            touchAction: 'none',
             height: `${height}px`,
             background:
               'linear-gradient(to bottom, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000)',
@@ -172,9 +176,10 @@ export function ColorPicker({
           onPointerDown={handlePointer}
           onPointerMove={handlePointer}
         >
+          {slider('h')}
           <div
             className="absolute left-0 h-1.5 w-full -translate-y-1/2 rounded-sm border border-white bg-black/40 shadow-sm"
-            style={{ top: `${maxHue - huePos}px` }}
+            style={{ top: `${(1 - color.h) * 100}%` }}
           />
         </div>
       </div>
@@ -182,43 +187,20 @@ export function ColorPicker({
       <div className="flex w-37.5 flex-col gap-2">
         {opacity && (
           <div
-            role="slider"
-            aria-label="Opacity"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round((hsvColor.a ?? 1) * 100)}
-            tabIndex={0}
             className="relative h-2 w-full cursor-pointer rounded-md border border-gray-700"
             style={{
-              background: `linear-gradient(to right, ${rgbToHex(hsvToRgb({ ...hsvColor, a: 1 }))}, transparent), repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 0 / 8px 8px`,
+              touchAction: 'none',
+              background: `linear-gradient(to right, ${rgbToHex(hsvToRgb({ ...color, a: 1 }))}, transparent), repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 0 / 8px 8px`,
             }}
             data-channel="opacity"
             onPointerDown={handlePointer}
             onPointerMove={handlePointer}
-            onKeyDown={(event) => {
-              if (
-                !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
-              )
-                return;
-              event.preventDefault();
-              const a =
-                event.key === 'Home'
-                  ? 1
-                  : event.key === 'End'
-                    ? 0
-                    : clamp(
-                        (hsvColor.a ?? 1) +
-                          (event.key === 'ArrowLeft' ? 0.01 : -0.01),
-                        0,
-                        1
-                      );
-              updateColor(rgbToHex(hsvToRgb({ ...hsvColor, a })));
-            }}
           >
+            {slider('a')}
             <div
               className="absolute -top-1 h-4 w-4 -translate-x-1/2 rounded-full border border-white"
               style={{
-                left: `${(1 - (hsvColor.a ?? 1)) * 100}%`,
+                left: `${(1 - color.a) * 100}%`,
                 backgroundColor: colorValue,
               }}
             />

@@ -57,3 +57,41 @@ it('renders a numeric zero label without appending the fallback', () => {
   );
   expect(empty).toContain('Fallback');
 });
+
+it('keeps the trigger and options from submitting a form or tabbing through every value', () => {
+  const html = renderToStaticMarkup(
+    <form>
+      <SelectMenu
+        id="example"
+        type="submit"
+        name="choice"
+        values={[
+          { name: 'One', value: 1 },
+          { name: 'Zero', value: 0 },
+        ]}
+        value={0}
+        panelProps={{ id: 'choices' }}
+      />
+    </form>
+  );
+  const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+  expect(buttons).toHaveLength(3);
+  for (const button of buttons) expect(button).toContain('type="button"');
+  expect(buttons[0]).toContain('aria-controls="choices"');
+  expect(buttons[0]).toContain('aria-haspopup="listbox"');
+  expect(buttons[0]).not.toMatch(/tabindex="-1"/i);
+  for (const option of buttons.slice(1)) {
+    expect(option).toContain('role="option"');
+    expect(option).toMatch(/tabindex="-1"/i);
+  }
+  expect(buttons[2]).toContain('aria-selected="true"');
+});
+
+it('preserves tab stops when the panel is not a listbox', () => {
+  const html = renderToStaticMarkup(
+    <SelectMenu panelProps={{ role: 'dialog' }} values={values} />
+  );
+  expect(html).toContain('role="dialog"');
+  expect(html).toContain('role="option"');
+  expect(html).not.toMatch(/<button\b[^>]*tabindex="-1"/i);
+});

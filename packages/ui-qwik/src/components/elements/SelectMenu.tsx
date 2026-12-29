@@ -25,6 +25,22 @@ interface SelectMenuProps extends Omit<DropdownProps, 'onChange$'> {
   }[];
 }
 
+const openListbox = sync$((event: KeyboardEvent, button: HTMLButtonElement) => {
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing ||
+    (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') ||
+    button.getAttribute('aria-haspopup') !== 'listbox'
+  )
+    return;
+  event.preventDefault();
+  button.click();
+});
+
 const focusOption = sync$((event: KeyboardEvent, button: HTMLButtonElement) => {
   if (
     event.defaultPrevented ||
@@ -57,7 +73,7 @@ const focusOption = sync$((event: KeyboardEvent, button: HTMLButtonElement) => {
       )
     ) {
       (option as HTMLButtonElement).focus();
-      return;
+      if (option.matches(':focus')) return;
     }
     option = option[direction];
   }
@@ -86,12 +102,18 @@ export const SelectMenu = component$<SelectMenuProps>(
     const selected = values[selectedIndex];
     const selectedValue = selected?.value.toString();
     const disabled = props.disabled || selectProps?.disabled;
+    const panel = { role: 'listbox', ...panelProps } as const;
 
     return (
       <Dropdown
-        panelProps={{ role: 'listbox', ...panelProps }}
+        panelProps={panel}
         {...props}
+        type="button"
         disabled={disabled}
+        onKeyDown$={[
+          props.onKeyDown$,
+          !panelProps?.inert ? openListbox : undefined,
+        ]}
       >
         <select
           q:slot="outer"
@@ -142,6 +164,7 @@ export const SelectMenu = component$<SelectMenuProps>(
         {values.map(({ name, value, custom }, i) => {
           return (
             <button
+              tabIndex={panel.role === 'listbox' ? -1 : undefined}
               {...btnProps}
               key={i}
               disabled={disabled || btnProps?.disabled}
@@ -160,7 +183,8 @@ export const SelectMenu = component$<SelectMenuProps>(
                 btnProps?.onClick$,
                 $((event, button) => {
                   if (event.defaultPrevented) return;
-                  button.blur();
+                  if (props.hover && event.detail > 0 && !props.nocloseonclick)
+                    button.blur();
                   const select = selectRef.value;
                   if (select) {
                     select.value = value.toString();

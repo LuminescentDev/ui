@@ -2,12 +2,14 @@ import type { PropsOf, QRL } from '@qwik.dev/core';
 import { $, component$, useComputed$, useSignal } from '@qwik.dev/core';
 import { getClassObject } from '../functions';
 import { afterFormReset } from '../functions/afterFormReset';
+import { rangeStep, rangeValue } from '../../../../ui/src/range.mjs';
 
 interface RangeInputProps extends Omit<
   PropsOf<'input'> & { type: 'number' },
   'type'
 > {
   onInput$?: QRL<(event: InputEvent, element: HTMLInputElement) => void>;
+  form?: string;
   value?: number;
   min?: number;
   max?: number;
@@ -19,7 +21,7 @@ export const RangeInput = component$<RangeInputProps>(
     value,
     min: minimum = 0,
     max: maximum = 10,
-    step = 1,
+    step: requestedStep = 1,
     onInput$,
     outerProps,
     ...props
@@ -27,10 +29,10 @@ export const RangeInput = component$<RangeInputProps>(
     const min = Number.isFinite(minimum) ? minimum : 0;
     const max = Number.isFinite(maximum) ? maximum : 10;
     const internalValue = useSignal(min);
-    const valueSignal = useComputed$(() => {
-      const next = value ?? internalValue.value;
-      return Number.isFinite(next) ? Math.max(min, Math.min(max, next)) : min;
-    });
+    const step = rangeStep(requestedStep);
+    const valueSignal = useComputed$(() =>
+      rangeValue(value ?? internalValue.value, min, max, step)
+    );
     const span = max - min;
     const filledPercentage = useComputed$(() =>
       span > 0 ? ((valueSignal.value - min) / span) * 100 : 0

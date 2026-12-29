@@ -9,6 +9,21 @@ vi.hoisted(() => {
   vi.stubGlobal('__QWIK_MANIFEST__', { mapping: {} });
 });
 
+it('keeps the thumb, tooltip and submitted value on the last available step', async () => {
+  const { html } = await renderToString(
+    <RangeInput min={0} max={10} step={3} value={10} />,
+    {
+      containerTagName: 'div',
+      snapshot: false,
+      symbolMapper: (name) => [name, 'test.js'],
+    }
+  );
+  expect(html).toContain('value="9"');
+  expect(html).toContain('>9</div>');
+  expect(html).toContain('width:90%');
+  expect(html).toContain('left:calc(90% - 0.5rem)');
+});
+
 it.each([
   [NaN, Infinity, 5, 50],
   [0, 2.5, 1, 40],

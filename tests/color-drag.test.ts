@@ -53,3 +53,23 @@ describe.each([
     ).toBeUndefined();
   });
 });
+
+it('uses the capture state when a Qwik move was dispatched', () => {
+  const event = {
+    type: 'pointermove',
+    isPrimary: true,
+    pointerId: 2,
+    button: -1,
+    clientX: 60,
+    clientY: 20,
+  };
+  const track = {
+    hasPointerCapture: () => false,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
+  };
+  expect(qwik(event, track, true)).toEqual({ x: 0.6, y: 0.2 });
+  expect(
+    qwik(event, { ...track, hasPointerCapture: () => true }, false)
+  ).toBeUndefined();
+  expect(qwik({ ...event, isPrimary: false }, track, true)).toBeUndefined();
+});

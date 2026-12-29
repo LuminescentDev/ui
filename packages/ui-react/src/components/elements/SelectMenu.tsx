@@ -24,6 +24,23 @@ export interface SelectMenuProps extends Omit<DropdownProps, 'onChange'> {
   renderOption?: (value: string | number) => React.ReactNode;
 }
 
+function openListbox(event: React.KeyboardEvent<HTMLButtonElement>) {
+  const button = event.currentTarget;
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.nativeEvent.isComposing ||
+    (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') ||
+    button.getAttribute('aria-haspopup') !== 'listbox'
+  )
+    return;
+  event.preventDefault();
+  button.click();
+}
+
 function focusOption(event: React.KeyboardEvent<HTMLButtonElement>) {
   const button = event.currentTarget;
   if (
@@ -57,7 +74,7 @@ function focusOption(event: React.KeyboardEvent<HTMLButtonElement>) {
       )
     ) {
       (option as HTMLButtonElement).focus();
-      return;
+      if (option.matches(':focus')) return;
     }
     option = option[direction];
   }
@@ -96,6 +113,7 @@ export function SelectMenu({
   const selectValue = String(selected?.value ?? '');
   const selectRef = useRef<HTMLSelectElement>(null);
   const disabled = props.disabled || selectProps?.disabled;
+  const panel = { role: 'listbox', ...panelProps } as const;
 
   const resetValue = controlledValue === undefined ? initialValue : selectValue;
   const hasValues = !!values;
@@ -124,8 +142,13 @@ export function SelectMenu({
   return (
     <Dropdown
       {...props}
+      type="button"
       disabled={disabled}
-      panelProps={{ role: 'listbox', ...panelProps }}
+      onKeyDown={(event) => {
+        props.onKeyDown?.(event);
+        if (!panelProps?.inert) openListbox(event);
+      }}
+      panelProps={panel}
       dropdown={dropdownLabel}
       outerContent={
         values && (
@@ -155,6 +178,7 @@ export function SelectMenu({
       {values?.map(({ name, value, custom }, i) => (
         <button
           key={i}
+          tabIndex={panel.role === 'listbox' ? -1 : undefined}
           {...btnProps}
           disabled={disabled || btnProps?.disabled}
           type="button"
@@ -174,7 +198,8 @@ export function SelectMenu({
           onClick={(e) => {
             btnProps?.onClick?.(e);
             if (e.defaultPrevented) return;
-            e.currentTarget.blur();
+            if (props.hover && e.detail > 0 && !props.nocloseonclick)
+              e.currentTarget.blur();
             const select = selectRef.current;
             if (select) {
               select.value = value.toString();

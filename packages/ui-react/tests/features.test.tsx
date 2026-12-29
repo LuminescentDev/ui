@@ -28,7 +28,9 @@ describe('Qwik feature parity', () => {
     const html = renderToStaticMarkup(
       <ColorPicker value="#ff000080" opacity horizontal showInput={false} />
     );
-    expect(html).toContain('aria-valuenow="50"');
+    expect(html.match(/<input[^>]*aria-label="Opacity"[^>]*>/)?.[0]).toContain(
+      'value="50"'
+    );
     expect(html).toContain('flex-row');
     expect(html).toContain('Randomize color');
     expect(html).not.toContain('Hex color');

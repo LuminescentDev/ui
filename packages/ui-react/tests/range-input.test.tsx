@@ -34,3 +34,13 @@ it('keeps markup bounded for large ranges and omits ticks for any step', () => {
     'background-size'
   );
 });
+
+it('keeps the thumb, tooltip and submitted value on the last available step', () => {
+  const html = renderToStaticMarkup(
+    <RangeInput min={0} max={10} step={3} defaultValue={10} />
+  );
+  expect(html).toContain('value="9"');
+  expect(html).toContain('>9</div>');
+  expect(html).toContain('width:90%');
+  expect(html).toContain('left:calc(90% - 0.5rem)');
+});

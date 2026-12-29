@@ -1,5 +1,5 @@
 import type { PropsOf, QRL } from '@qwik.dev/core';
-import { $, component$, useStore, useTask$ } from '@qwik.dev/core';
+import { $, component$, sync$, useStore, useTask$ } from '@qwik.dev/core';
 import {
   getBrightness,
   hexToRgba,
@@ -8,9 +8,29 @@ import {
   rgbToHsv,
   getDragPosition,
 } from '../../utils/color';
+import {
+  type ColorAxis,
+  channelSlider,
+  dragChannels,
+  pickerState,
+} from '../../../../ui/src/picker.mjs';
 import { capturePrimaryPointer } from '../../utils/pointer';
 import { Shuffle } from '~/svg/Shuffle';
 import { getClassObject } from '../functions';
+import { afterFormReset } from '../functions/afterFormReset';
+
+// The first lazy handler can run after a whole drag or several key presses.
+// Keep each event's value and capture status at the time it was dispatched.
+type PickerInput = Event & { lumPickerValue?: string };
+type PickerMove = PointerEvent & { lumPickerCaptured?: boolean };
+
+const recordValue = sync$((event: PickerInput, input: HTMLInputElement) => {
+  event.lumPickerValue = input.value;
+});
+
+const recordCapture = sync$((event: PickerMove, track: HTMLElement) => {
+  event.lumPickerCaptured = track.hasPointerCapture(event.pointerId);
+});
 
 export interface ColorPickerProps extends Omit<PropsOf<'div'>, 'onInput$'> {
   onInput$?: QRL<(color: string) => void>;
@@ -20,24 +40,6 @@ export interface ColorPickerProps extends Omit<PropsOf<'div'>, 'onInput$'> {
   horizontal?: boolean;
   showInput?: boolean;
   opacity?: boolean;
-}
-
-const height = 150;
-const width = height - 25;
-const maxHue = height - 2;
-
-function pickerState(value: string) {
-  const { h, s, v, a = 1 } = rgbToHsv(hexToRgba(value));
-  return {
-    hue: {
-      position: h * maxHue,
-      color: rgbToHex(hsvToRgb({ h, s: 1, v: 1 })),
-    },
-    opacity: { position: (1 - a) * maxHue },
-    bPosition: (1 - v) * maxHue,
-    sPosition: s * width,
-    value,
-  };
 }
 
 export const ColorPicker = component$<ColorPickerProps>(
@@ -68,62 +70,92 @@ export const ColorPicker = component$<ColorPickerProps>(
     opacity,
     ...props
   }) => {
-    const store = useStore(() => pickerState(value));
+    const store = useStore(() =>
+      pickerState(value, rgbToHsv(hexToRgba(value)))
+    );
+    const hueColor = rgbToHex(hsvToRgb({ h: store.h, s: 1, v: 1 }));
 
     useTask$(({ track }) => {
       const next = track(() => value);
-      // A parent echoing a drag must not reset the hue of a gray color.
-      if (next !== store.value) Object.assign(store, pickerState(next));
+      if (next !== store.value) {
+        Object.assign(
+          store,
+          pickerState(next, rgbToHsv(hexToRgba(next)), store)
+        );
+      }
     });
 
     const setColor = $(async (color: string) => {
       if (!/^#[0-9a-f]{0,8}$/i.test(color)) return;
-      const hsv = rgbToHsv(hexToRgba(color));
-      store.hue.position = hsv.h * maxHue;
-      store.opacity.position = (1 - (hsv.a ?? 1)) * maxHue;
-      store.hue.color = rgbToHex(hsvToRgb({ h: hsv.h, s: 1, v: 1, a: hsv.a }));
-      store.sPosition = hsv.s * width;
-      store.bPosition = (1 - hsv.v) * maxHue;
-
-      store.value = color;
-      await onInput$?.(store.value);
+      Object.assign(
+        store,
+        pickerState(color, rgbToHsv(hexToRgba(color)), store)
+      );
+      await onInput$?.(color);
     });
 
-    const handlePointer = $(
-      async (event: PointerEvent, track: HTMLDivElement) => {
-        const position = getDragPosition(event, track);
-        if (!position) return;
-        const { x, y } = position;
-        switch (track.getAttribute('data-channel')) {
-          case 'hue':
-            store.hue.position = (1 - y) * maxHue;
-            store.hue.color = rgbToHex(hsvToRgb({ h: 1 - y, s: 1, v: 1 }));
-            break;
-          case 'saturation':
-            store.sPosition = x * width;
-            store.bPosition = y * maxHue;
-            break;
-          case 'opacity':
-            store.opacity.position = x * maxHue;
-            break;
-        }
-        store.value = rgbToHex(
-          hsvToRgb({
-            h: store.hue.position / maxHue,
-            s: store.sPosition / width,
-            v: 1 - store.bPosition / maxHue,
-            a: 1 - store.opacity.position / maxHue,
-          })
-        );
+    const setChannels = $(
+      async (channels: Partial<Record<ColorAxis, number>>) => {
+        Object.assign(store, channels);
+        store.value = rgbToHex(hsvToRgb(store));
         await onInput$?.(store.value);
       }
     );
+
+    const handlePointer = $(
+      async (event: PickerMove, track: HTMLDivElement) => {
+        const position = getDragPosition(event, track, event.lumPickerCaptured);
+        if (!position) return;
+        const channels = dragChannels(
+          track.getAttribute('data-channel'),
+          position
+        );
+        if (channels) await setChannels(channels);
+      }
+    );
+
+    const slider = (axis: ColorAxis) => {
+      const props = channelSlider(axis, store);
+      return (
+        <span class="pointer-events-none absolute inset-0 rounded-sm">
+          <input
+            type="range"
+            class="peer sr-only"
+            {...props}
+            document:onReset$={(event, input) => {
+              afterFormReset(event, input, () => {
+                input.valueAsNumber = channelSlider(axis, store).value;
+              });
+            }}
+            onInput$={[
+              recordValue,
+              $((event: PickerInput, input: HTMLInputElement) =>
+                setChannels({
+                  [axis]:
+                    Number(event.lumPickerValue ?? input.value) / props.max,
+                })
+              ),
+            ]}
+          />
+          <span
+            aria-hidden="true"
+            class="peer-focus-visible:outline-lum-accent absolute inset-0 z-10 hidden rounded-sm peer-focus-visible:block peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+          >
+            <span
+              class={`absolute bottom-full mb-1 rounded-sm bg-black px-1 text-xs whitespace-nowrap text-white ${axis === 'h' ? 'right-0' : 'left-0'}`}
+            >
+              {props['aria-label']} {props['aria-valuetext']}
+            </span>
+          </span>
+        </span>
+      );
+    };
 
     return (
       <div
         {...props}
         class={{
-          'lum-card touch-none p-4': true,
+          'lum-card p-4': true,
           'flex-col': !horizontal,
           'grid grid-flow-col grid-cols-[max-content_max-content] items-start':
             horizontal,
@@ -140,40 +172,46 @@ export const ColorPicker = component$<ColorPickerProps>(
           <div
             class="relative h-37.5 w-31.25 rounded-md"
             style={{
-              background: `linear-gradient(to right, #FFFFFF, ${store.hue.color})`,
+              touchAction: 'none',
+              background: `linear-gradient(to right, #FFFFFF, ${hueColor})`,
             }}
             data-channel="saturation"
             onPointerDown$={[capturePrimaryPointer, handlePointer]}
-            onPointerMove$={handlePointer}
+            onPointerMove$={[recordCapture, handlePointer]}
             preventdefault:pointerdown
           >
+            {slider('s')}
+            {slider('v')}
             <div class="h-37.5 w-31.25 rounded-md border border-gray-700 bg-linear-to-b from-transparent to-black" />
             <div
               class={{
-                'lum-bg absolute -top-2 -left-2 h-4 w-4 rounded-md border drop-shadow-lg': true,
+                'lum-bg absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-md border drop-shadow-lg': true,
               }}
               style={{
                 '--bg-color': store.value,
-                transform: `translate(${store.sPosition}px, ${store.bPosition}px)`,
+                left: `${store.s * 100}%`,
+                top: `${(1 - store.v) * 100}%`,
               }}
             />
           </div>
           <div
             class="relative h-37.5 w-2 rounded-md border border-gray-700"
             style={{
+              touchAction: 'none',
               background:
                 'linear-gradient(to bottom, #ff0000, #ff00ff, #0000ff, #00ffff, #00ff00, #ffff00, #ff0000)',
             }}
             data-channel="hue"
             onPointerDown$={[capturePrimaryPointer, handlePointer]}
-            onPointerMove$={handlePointer}
+            onPointerMove$={[recordCapture, handlePointer]}
             preventdefault:pointerdown
           >
+            {slider('h')}
             <div
-              class="lum-bg! absolute -bottom-2 -left-1.25 h-4 w-4 rounded-md bg-[#ff0000]"
+              class="lum-bg! absolute -left-1.25 h-4 w-4 -translate-y-1/2 rounded-md bg-[#ff0000]"
               style={{
-                transform: `translateY(${-store.hue.position}px)`,
-                '--bg-color': store.hue.color,
+                top: `${(1 - store.h) * 100}%`,
+                '--bg-color': hueColor,
               }}
             />
           </div>
@@ -183,9 +221,10 @@ export const ColorPicker = component$<ColorPickerProps>(
             class="relative h-2 w-full rounded-md"
             data-channel="opacity"
             onPointerDown$={[capturePrimaryPointer, handlePointer]}
-            onPointerMove$={handlePointer}
+            onPointerMove$={[recordCapture, handlePointer]}
             preventdefault:pointerdown
             style={{
+              touchAction: 'none',
               backgroundColor: 'white',
               backgroundImage: `
                 linear-gradient(45deg, #ccc 25%, transparent 25%), 
@@ -197,32 +236,17 @@ export const ColorPicker = component$<ColorPickerProps>(
               backgroundPosition: '0 0, 4px 0, 4px -4px, 0 4px',
             }}
           >
-            <input
-              type="range"
-              dir="rtl"
-              class="peer sr-only"
-              aria-label="Opacity"
-              min={0}
-              max={100}
-              value={Math.round((hexToRgba(store.value).a ?? 1) * 100)}
-              onInput$={async (_, input) => {
-                const a = input.valueAsNumber / 100;
-                store.opacity.position = (1 - a) * maxHue;
-                store.value = rgbToHex({ ...hexToRgba(store.value), a });
-                await onInput$?.(store.value);
-              }}
-            />
-            <span class="peer-focus-visible:outline-lum-accent pointer-events-none absolute inset-0 rounded-md peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4" />
+            {slider('a')}
             <div
               class="absolute inset-0 h-2 w-full rounded-md border border-gray-700"
               style={{
-                background: `linear-gradient(to right, ${store.value}, transparent)`,
+                background: `linear-gradient(to right, ${rgbToHex(hsvToRgb({ ...store, a: 1 }))}, transparent)`,
               }}
             />
             <div
               class="absolute -bottom-1.25 h-4 w-4 -translate-x-1/2 rounded-md"
               style={{
-                left: `${(store.opacity.position / maxHue) * 100}%`,
+                left: `${(1 - store.a) * 100}%`,
                 backgroundColor: store.value,
                 backgroundImage: `
                   linear-gradient(45deg, #ccc4 25%, transparent 25%), 
@@ -275,6 +299,11 @@ export const ColorPicker = component$<ColorPickerProps>(
                 }}
                 aria-label="Hex color"
                 value={store.value}
+                document:onReset$={(event, input) => {
+                  afterFormReset(event, input, () => {
+                    input.value = store.value;
+                  });
+                }}
                 style={
                   preview == 'full'
                     ? {
@@ -286,9 +315,12 @@ export const ColorPicker = component$<ColorPickerProps>(
                       }
                     : {}
                 }
-                onInput$={async (e, el) => {
-                  await setColor(el.value);
-                }}
+                onInput$={[
+                  recordValue,
+                  $((event: PickerInput, input: HTMLInputElement) =>
+                    setColor(event.lumPickerValue ?? input.value)
+                  ),
+                ]}
               />
             </div>
           )}
