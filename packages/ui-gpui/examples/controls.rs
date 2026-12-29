@@ -1,11 +1,9 @@
 //! Run with cargo run --example controls.
-use gpui::{
-    App, Bounds, Context, Entity, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*,
-    px, rgb, size,
-};
-use gpui_platform::application;
+mod support;
+
+use gpui::{Context, Entity, FontWeight, Window, div, prelude::*, px, rgb, size};
 use luminescent_ui_gpui::{
-    CheckboxState, InputState, RangeState, Root, Theme, number_state, range_state,
+    CheckboxState, InputState, RangeState, Theme, number_state, range_state,
 };
 
 struct Preferences {
@@ -116,31 +114,13 @@ impl Render for Preferences {
     }
 }
 
-fn main() {
-    application().run(|cx: &mut App| {
-        luminescent_ui_gpui::init(cx);
-        let bounds = Bounds::centered(None, size(px(500.), px(680.)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..Default::default()
-            },
-            |window, cx| {
-                window.set_window_title("Luminescent UI");
-                let view = cx.new(|cx| Preferences {
-                    name: cx.new(|cx| InputState::new(window, cx).default_value("Studio")),
-                    repeats: cx
-                        .new(|cx| number_state(window, cx).min(1.).max(10.).default_value("3")),
-                    size: cx.new(|_| range_state(0., 100., 5., 60.)),
-                    enabled: true,
-                    compact: false,
-                    rounded: false,
-                });
-                cx.new(|cx| Root::new(view, window, cx))
-            },
-        )
-        .detach_and_log_err(cx);
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
-        cx.activate(true);
-    });
+fn main() -> std::process::ExitCode {
+    support::run(size(px(500.), px(680.)), |window, cx| Preferences {
+        name: cx.new(|cx| InputState::new(window, cx).default_value("Studio")),
+        repeats: cx.new(|cx| number_state(window, cx).min(1.).max(10.).default_value("3")),
+        size: cx.new(|_| range_state(0., 100., 5., 60.)),
+        enabled: true,
+        compact: false,
+        rounded: false,
+    })
 }
