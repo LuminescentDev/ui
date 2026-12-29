@@ -30,3 +30,13 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo build --all-targets
       - run: cargo test
+      - name: Check that examples exit when there is no display
+        run: |
+          unset DISPLAY WAYLAND_DISPLAY WAYLAND_SOCKET
+          for example in controls appearance navigation; do
+            status=0
+            timeout 15s "target/debug/examples/$example" 2>startup.log || status=$?
+            cat startup.log
+            test "$status" -eq 1
+            grep -Fq 'No graphical display is available' startup.log
+          done
