@@ -1,10 +1,8 @@
 //! Run with cargo run --example appearance.
-use gpui::{
-    App, Bounds, Context, Entity, FontWeight, Window, WindowBounds, WindowOptions, div, prelude::*,
-    px, rgb, size,
-};
-use gpui_platform::application;
-use luminescent_ui_gpui::{ColorPickerState, Root, Theme};
+mod support;
+
+use gpui::{Context, Entity, FontWeight, Window, div, prelude::*, px, rgb, size};
+use luminescent_ui_gpui::{ColorPickerState, Theme};
 
 struct Appearance {
     radius: u8,
@@ -77,28 +75,10 @@ impl Render for Appearance {
     }
 }
 
-fn main() {
-    application().run(|cx: &mut App| {
-        luminescent_ui_gpui::init(cx);
-        let bounds = Bounds::centered(None, size(px(520.), px(680.)), cx);
-        cx.open_window(
-            WindowOptions {
-                window_bounds: Some(WindowBounds::Windowed(bounds)),
-                ..Default::default()
-            },
-            |window, cx| {
-                window.set_window_title("Luminescent UI");
-                let view = cx.new(|cx| Appearance {
-                    radius: 8,
-                    accent: cx.new(|cx| {
-                        ColorPickerState::new(window, cx).default_value(Theme::default().accent)
-                    }),
-                });
-                cx.new(|cx| Root::new(view, window, cx))
-            },
-        )
-        .detach_and_log_err(cx);
-        cx.on_window_closed(|cx, _| cx.quit()).detach();
-        cx.activate(true);
-    });
+fn main() -> std::process::ExitCode {
+    support::run(size(px(520.), px(680.)), |window, cx| Appearance {
+        radius: 8,
+        accent: cx
+            .new(|cx| ColorPickerState::new(window, cx).default_value(Theme::default().accent)),
+    })
 }
