@@ -9,6 +9,7 @@ publish = false
 
 [dependencies]
 color = "0.3"
+fastrand = "2"
 gpui = "0.3"
 gpui-base = "1.1"
 

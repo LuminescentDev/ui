@@ -1,19 +1,28 @@
 //! Luminescent UI for GPUI. Use a Theme as a set of component builders.
 //! Application state and event handlers stay in the caller's GPUI view.
 
+mod anchor;
+mod color_picker;
 mod controls;
+mod menus;
 mod nav;
 mod number_input;
+mod sidebar;
 mod theme;
 
+pub use anchor::Anchor;
+pub use color_picker::{ColorPicker, ColorPreview};
 pub use controls::{RangeInput, TextInput, range_state};
 pub use gpui_base::{
-    Button, Checkbox, CheckboxState, Root, Switch as Toggle, Tab, Tabs,
+    Button, Checkbox, CheckboxState, ColorPickerEvent, ColorPickerState, Root, Switch as Toggle,
+    Tab, Tabs,
     input::{InputEvent, InputState},
     slider::{SliderEvent as RangeEvent, SliderState as RangeState},
 };
+pub use menus::{Dropdown, SelectMenu};
 pub use nav::Nav;
 pub use number_input::{NumberInput, number_state};
+pub use sidebar::Sidebar;
 pub use theme::Theme;
 
 use gpui::{
