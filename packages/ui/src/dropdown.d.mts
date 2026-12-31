@@ -7,6 +7,9 @@ export function dismissOnEscape(
   trigger: HTMLButtonElement | null | undefined,
   close: () => void
 ): void;
+export function focusInvalidSelect(
+  select: HTMLSelectElement
+): string | undefined;
 export function focusListbox(trigger: HTMLButtonElement): void;
 export function watchDropdown(
   trigger: HTMLButtonElement,

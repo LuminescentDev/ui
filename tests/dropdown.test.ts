@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import {
   dismissOnEscape,
+  focusInvalidSelect,
   focusListbox,
   hoverTrigger,
   watchDropdown,
@@ -91,6 +92,31 @@ function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
     observing: () => !!notify,
   };
 }
+
+it('passes the native validation message to the visible trigger only when the browser focuses the field', () => {
+  const trigger = { focus: vi.fn(), disabled: false };
+  const field = {
+    validity: { valid: false },
+    validationMessage: 'Wähle einen Eintrag aus.',
+    matches: vi.fn(() => true),
+    closest: () => ({ querySelector: () => trigger }),
+  };
+  const select = field as unknown as HTMLSelectElement;
+  expect(focusInvalidSelect(select)).toBe(field.validationMessage);
+  expect(field.matches).toHaveBeenCalledWith(':focus');
+  expect(trigger.focus).toHaveBeenCalledOnce();
+
+  // Qwik can resume this handler after the user has moved on.
+  field.matches.mockReturnValue(false);
+  expect(focusInvalidSelect(select)).toBeUndefined();
+  field.matches.mockReturnValue(true);
+  field.validity.valid = true;
+  expect(focusInvalidSelect(select)).toBeUndefined();
+  field.validity.valid = false;
+  trigger.disabled = true;
+  expect(focusInvalidSelect(select)).toBeUndefined();
+  expect(trigger.focus).toHaveBeenCalledOnce();
+});
 
 it('waits for the panel to open and prefers the current option', () => {
   const menuState = menu();

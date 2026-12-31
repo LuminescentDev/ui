@@ -23,6 +23,19 @@ export function dismissOnEscape(event, trigger, close) {
   trigger?.focus({ preventScroll: true });
 }
 
+// Let the browser choose the first invalid control. A passive checkValidity()
+// call, a cancelled invalid event, or another invalid field must not move focus.
+export function focusInvalidSelect(select) {
+  if (select.validity.valid || !select.matches(':focus')) return;
+  const trigger = select
+    .closest('[data-lum-dropdown]')
+    ?.querySelector(':scope > button[aria-controls]');
+  if (!trigger || trigger.disabled) return;
+  const message = select.validationMessage;
+  trigger.focus();
+  return message;
+}
+
 export function focusListbox(trigger) {
   const panel = getPanel(trigger, trigger.closest('[data-lum-dropdown]'));
   if (panel?.getAttribute('role') !== 'listbox' || !trigger.matches(':focus'))

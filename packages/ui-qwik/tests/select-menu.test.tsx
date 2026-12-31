@@ -59,3 +59,32 @@ it('preserves tab stops when the panel is not a listbox', async () => {
   expect(html).toContain('role="option"');
   expect(html).not.toMatch(/<button\b[^>]*tabindex="-1"/i);
 });
+
+it('keeps a required placeholder available for native validation without adding a tab stop', async () => {
+  const { html } = await renderToString(
+    <SelectMenu
+      aria-invalid="false"
+      aria-errormessage="server-error"
+      values={[
+        { name: 'Choose a value', value: '' },
+        { name: 'One', value: 1 },
+      ]}
+      selectProps={{ required: true }}
+    />,
+    {
+      containerTagName: 'div',
+      snapshot: false,
+      symbolMapper: (name) => [name, 'test.js'],
+    }
+  );
+  const select = html.match(/<select\b[^>]*>/)?.[0];
+  expect(select).toMatch(/\brequired\b/);
+  expect(select).toMatch(/tabindex="-1"/i);
+  expect(select).toContain('aria-hidden="true"');
+  expect(select).toContain('sr-only');
+  expect(select).not.toMatch(/class="[^"]*\shidden\b/);
+  const trigger = html.match(/<button\b[^>]*>/)?.[0];
+  expect(trigger).toContain('aria-invalid="false"');
+  expect(trigger).toContain('aria-errormessage="server-error"');
+  expect(html).not.toContain('role="alert"');
+});

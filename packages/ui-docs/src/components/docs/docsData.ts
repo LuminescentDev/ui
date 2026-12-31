@@ -493,6 +493,12 @@ const catalog: ExampleSource[] = [
         description: 'Currently selected option value',
       },
       {
+        name: 'selectProps.required',
+        type: 'boolean',
+        description:
+          'Start with an empty string as the placeholder value to require a choice. On submit, the first invalid menu receives focus and displays the native validation message.',
+      },
+      {
         name: 'onChange$ / onChange',
         type: 'Select change handler',
         description: 'Read the new selection from the native select',

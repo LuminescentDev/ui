@@ -48,7 +48,12 @@ Add and delete buttons remain reachable with Tab.
 `renderOption(value)` for options with `custom: true`. `btnProps` applies to
 option buttons. Use `dropdownBefore`, `dropdownAfter`, `extraContent`, and
 `customDropdownButton` to customize the trigger and panel. A supplied `value`
-controls the selection; update it in `onChange`.
+controls the selection. Update it in `onChange`.
+
+To require a choice, put a placeholder with `value: ''` first and pass
+`selectProps={{ required: true }}`. If the menu is the first invalid field on
+submit, focus moves to its trigger and the browser’s validation message appears
+beside it. Choosing a value or resetting the form clears the message.
 
 Press Enter or Space to open a `Dropdown`, including a hover menu. Tab moves
 through the panel. Escape closes one menu at a time and returns focus to its

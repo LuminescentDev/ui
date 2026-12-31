@@ -6,9 +6,12 @@ import {
   QRL,
   Slot,
   sync$,
+  useComputed$,
+  useId,
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
+import { focusInvalidSelect } from '../../../../ui/src/dropdown.mjs';
 import { getClassObject } from '../functions';
 import { afterFormReset } from '../functions/afterFormReset';
 import { Dropdown, DropdownProps } from './Dropdown';
@@ -91,14 +94,27 @@ export const SelectMenu = component$<SelectMenuProps>(
   }) => {
     const selectValue = useSignal(props.value ?? selectProps?.value);
     const selectRef = useSignal<HTMLSelectElement>();
+    const errorId = useId();
+    const error = useSignal('');
     useTask$(({ track }) => {
       selectValue.value = track(() => props.value ?? selectProps?.value);
     });
-    const requested = selectValue.value?.toString();
-    const selectedIndex = Math.max(
-      0,
-      values.findIndex((v) => String(v.value) === requested)
-    );
+    // Reselecting the placeholder changes the requested value from
+    // undefined to '', but the field is still invalid.
+    const selection = useComputed$(() => {
+      const requested = selectValue.value?.toString();
+      return Math.max(
+        0,
+        values.findIndex((v) => String(v.value) === requested)
+      );
+    });
+    useTask$(({ track }) => {
+      track(() => values[selection.value]?.value);
+      track(() => props.disabled || selectProps?.disabled);
+      track(() => selectProps?.required);
+      error.value = '';
+    });
+    const selectedIndex = selection.value;
     const selected = values[selectedIndex];
     const selectedValue = selected?.value.toString();
     const disabled = props.disabled || selectProps?.disabled;
@@ -110,6 +126,8 @@ export const SelectMenu = component$<SelectMenuProps>(
         {...props}
         type="button"
         disabled={disabled}
+        aria-invalid={error.value ? true : props['aria-invalid']}
+        aria-errormessage={error.value ? errorId : props['aria-errormessage']}
         onKeyDown$={[
           props.onKeyDown$,
           !panelProps?.inert ? openListbox : undefined,
@@ -126,6 +144,7 @@ export const SelectMenu = component$<SelectMenuProps>(
             selectProps?.['document:onReset$'],
             $((event, select) => {
               afterFormReset(event, select, () => {
+                error.value = '';
                 const initial =
                   props.value ?? selectProps?.value ?? values[0]?.value;
                 select.value = String(initial ?? '');
@@ -138,8 +157,17 @@ export const SelectMenu = component$<SelectMenuProps>(
             selectValue.value = element.value;
             await onChange$?.(event, element);
           }}
+          onFocus$={[
+            selectProps?.onFocus$,
+            $((_, element) => {
+              const message = focusInvalidSelect(element);
+              if (message) error.value = message;
+            }),
+          ]}
           ref={selectRef}
-          class="hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          class="sr-only valid:hidden disabled:hidden"
         >
           {values.map((value, i) => {
             return (
@@ -151,6 +179,16 @@ export const SelectMenu = component$<SelectMenuProps>(
             );
           })}
         </select>
+        {error.value && (
+          <span
+            q:slot="outer"
+            role="alert"
+            id={errorId}
+            class="text-lum-text block text-sm"
+          >
+            {error.value}
+          </span>
+        )}
 
         <Fragment q:slot="dropdown">
           <Slot name="dropdown-before" />

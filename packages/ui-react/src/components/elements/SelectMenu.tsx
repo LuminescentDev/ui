@@ -1,5 +1,6 @@
 import type React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { focusInvalidSelect } from '../../../../ui/src/dropdown.mjs';
 import { onFormReset } from '../functions/onFormReset';
 import { Dropdown } from './Dropdown';
 import type { DropdownProps } from './Dropdown';
@@ -115,12 +116,17 @@ export function SelectMenu({
   const disabled = props.disabled || selectProps?.disabled;
   const panel = { role: 'listbox', ...panelProps } as const;
 
+  const errorId = useId();
+  const [error, setError] = useState('');
+  useEffect(() => setError(''), [selectValue, disabled, selectProps?.required]);
+
   const resetValue = controlledValue === undefined ? initialValue : selectValue;
   const hasValues = !!values;
   useEffect(() => {
     const select = selectRef.current;
     if (!select) return;
     return onFormReset(select.form, () => {
+      setError('');
       select.value = resetValue;
       if (select.selectedIndex < 0) select.selectedIndex = 0;
       setSelectValue(select.value);
@@ -144,6 +150,8 @@ export function SelectMenu({
       {...props}
       type="button"
       disabled={disabled}
+      aria-invalid={error ? true : props['aria-invalid']}
+      aria-errormessage={error ? errorId : props['aria-errormessage']}
       onKeyDown={(event) => {
         props.onKeyDown?.(event);
         if (!panelProps?.inert) openListbox(event);
@@ -152,26 +160,44 @@ export function SelectMenu({
       dropdown={dropdownLabel}
       outerContent={
         values && (
-          <select
-            name={props.name}
-            form={props.form}
-            {...selectProps}
-            disabled={disabled}
-            defaultValue={undefined}
-            onChange={(e) => {
-              setSelectValue(e.target.value);
-              if (onChange) onChange(e);
-            }}
-            ref={selectRef}
-            value={selectValue}
-            className="hidden"
-          >
-            {values.map((val, i) => (
-              <option key={i} value={val.value}>
-                {`${val.value}`}
-              </option>
-            ))}
-          </select>
+          <>
+            <select
+              name={props.name}
+              form={props.form}
+              {...selectProps}
+              disabled={disabled}
+              defaultValue={undefined}
+              onChange={(e) => {
+                setSelectValue(e.target.value);
+                if (onChange) onChange(e);
+              }}
+              onFocus={(event) => {
+                selectProps?.onFocus?.(event);
+                const message = focusInvalidSelect(event.currentTarget);
+                if (message) setError(message);
+              }}
+              ref={selectRef}
+              value={selectValue}
+              tabIndex={-1}
+              aria-hidden="true"
+              className="sr-only valid:hidden disabled:hidden"
+            >
+              {values.map((val, i) => (
+                <option key={i} value={val.value}>
+                  {`${val.value}`}
+                </option>
+              ))}
+            </select>
+            {error && (
+              <span
+                role="alert"
+                id={errorId}
+                className="text-lum-text block text-sm"
+              >
+                {error}
+              </span>
+            )}
+          </>
         )
       }
     >
