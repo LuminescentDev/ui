@@ -7,7 +7,12 @@ import {
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
-import { focusListbox, watchDropdown } from '../../../../ui/src/dropdown.mjs';
+import {
+  dismissOnEscape,
+  focusListbox,
+  hoverTrigger,
+  watchDropdown,
+} from '../../../../ui/src/dropdown.mjs';
 import { DropdownButton, DropdownButtonProps } from './DropdownButton';
 import { getClassObject } from '../functions';
 
@@ -41,7 +46,7 @@ export const Dropdown = component$<DropdownProps>(
 
     useTask$(({ track, cleanup }) => {
       if (!track(() => opened.value)) return;
-      if (track(() => (hover && !listbox) || props.disabled)) {
+      if (track(() => props.disabled)) {
         opened.value = false;
         return;
       }
@@ -53,13 +58,12 @@ export const Dropdown = component$<DropdownProps>(
     return (
       <div
         {...outerProps}
+        data-lum-dropdown=""
         onKeyDown$={[
           outerProps?.onKeyDown$,
           $((e) => {
-            if (e.key === 'Escape' && opened.value && !e.defaultPrevented) {
-              opened.value = false;
-              trigger.value?.focus();
-            }
+            if (opened.value)
+              dismissOnEscape(e, trigger.value, () => (opened.value = false));
           }),
         ]}
         class={{
@@ -85,13 +89,12 @@ export const Dropdown = component$<DropdownProps>(
             $((event, button) => {
               if (props.disabled || event.defaultPrevented) return;
               const keyboard =
-                listbox &&
                 !panelProps?.inert &&
                 event.detail === 0 &&
                 button.matches(':focus');
               if (hover && !keyboard) return;
               trigger.value = button;
-              if (keyboard) {
+              if (listbox && keyboard) {
                 opened.value = true;
                 focusListbox(button);
               } else opened.value = !opened.value;
@@ -111,6 +114,18 @@ export const Dropdown = component$<DropdownProps>(
         <div
           {...panelProps}
           id={panelId}
+          onFocusIn$={[
+            panelProps?.onFocusIn$,
+            hover
+              ? $((_, panel) => {
+                  if (opened.value) return;
+                  const button = hoverTrigger(panel);
+                  if (!button) return;
+                  trigger.value = button;
+                  opened.value = true;
+                })
+              : undefined,
+          ]}
           inert={
             panelProps?.inert || props.disabled || (!hover && !opened.value)
           }

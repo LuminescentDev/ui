@@ -1,14 +1,32 @@
-function getListbox(trigger) {
+// A navigation trigger sits inside the main bar, while its panel is a sibling
+// of that bar. Match the direct panel in this instance, including in shadow DOM.
+function getPanel(trigger, root) {
   const id = trigger.getAttribute('aria-controls');
-  const panel = trigger.parentElement?.querySelector(
-    ':scope > [role="listbox"]'
+  return Array.from(root?.children ?? []).find((child) => child.id === id);
+}
+
+// A hover panel can receive Tab directly, without a preceding trigger click.
+// Leave pointer-only hover to CSS and ignore delayed events after focus left.
+export function hoverTrigger(panel) {
+  if (!panel.querySelector(':focus-visible')) return;
+  return Array.from(panel.parentElement?.children ?? []).find(
+    (child) => child.getAttribute('aria-controls') === panel.id
   );
-  return panel?.id === id ? panel : null;
+}
+
+export function dismissOnEscape(event, trigger, close) {
+  if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented)
+    return;
+  // Allow a second Escape to dismiss the parent, even with nested menus.
+  event.preventDefault();
+  close();
+  trigger?.focus({ preventScroll: true });
 }
 
 export function focusListbox(trigger) {
-  const panel = getListbox(trigger);
-  if (!panel || !trigger.matches(':focus')) return;
+  const panel = getPanel(trigger, trigger.closest('[data-lum-dropdown]'));
+  if (panel?.getAttribute('role') !== 'listbox' || !trigger.matches(':focus'))
+    return;
   const focus = () => {
     if (panel.inert || !trigger.matches(':focus')) return;
     const options = Array.from(
@@ -44,33 +62,53 @@ export function focusListbox(trigger) {
 
 export function watchDropdown(trigger, close) {
   const doc = trigger.ownerDocument;
-  const panel = getListbox(trigger);
+  const root = trigger.closest('[data-lum-dropdown]');
+  const panel = getPanel(trigger, root);
+  const nav = root?.dataset.lumDropdown === 'nav';
+  const focusScope = nav ? panel : root;
+  const ignore = (path) =>
+    nav && path.some((el) => el.classList?.contains('nav-ignore-dismiss'));
   const click = (event) => {
     const path = event.composedPath();
-    const dismiss = path.some((el) => el.dataset?.dismissDropdown === 'true');
-    if (panel && path.includes(panel)) {
-      // The list may also contain a search field or caller-supplied controls.
-      if (!dismiss || event.defaultPrevented) return;
+    if (path.includes(trigger) || ignore(path)) return;
+    const index = path.indexOf(panel);
+    if (index !== -1) {
+      // A nested dropdown handles its own trigger, options and extra controls.
+      const inside = path.slice(0, index);
+      if (
+        event.defaultPrevented ||
+        inside.some((el) => el.dataset?.lumDropdown != null)
+      )
+        return;
+      if (
+        panel.getAttribute('role') === 'listbox' &&
+        !inside.some((el) => el.dataset?.dismissDropdown === 'true')
+      )
+        return;
+      // Making the focused panel inert would otherwise move focus to <body>.
       if (panel.matches(':focus-within'))
         trigger.focus({ preventScroll: true });
     }
-    if (!path.includes(trigger) || dismiss) close();
+    close();
   };
   const focus = (event) => {
-    if (!event.composedPath().includes(trigger.parentElement)) close();
+    const path = event.composedPath();
+    if (path.includes(trigger) || ignore(path)) return;
+    // The fixed mobile bar and other navigation links are outside the menu.
+    if (!path.includes(focusScope)) close();
   };
   doc.addEventListener('click', click);
-  if (panel) {
-    doc.addEventListener('focusin', focus);
-    // While Qwik resumes, focus can leave before this listener is attached.
-    if (
-      doc.activeElement !== doc.body &&
-      !trigger.parentElement?.matches(':focus-within')
-    )
-      close();
-  }
+  doc.addEventListener('focusin', focus);
+  // While Qwik resumes, focus can leave before these listeners are attached.
+  if (
+    doc.activeElement !== doc.body &&
+    !trigger.matches(':focus') &&
+    !focusScope?.matches(':focus-within') &&
+    !(nav && doc.activeElement?.closest?.('.nav-ignore-dismiss'))
+  )
+    close();
   return () => {
     doc.removeEventListener('click', click);
-    if (panel) doc.removeEventListener('focusin', focus);
+    doc.removeEventListener('focusin', focus);
   };
 }

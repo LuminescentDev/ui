@@ -1,9 +1,14 @@
 import { afterEach, expect, it, vi } from 'vite-plus/test';
-import { focusListbox, watchDropdown } from '../packages/ui/src/dropdown.mjs';
+import {
+  dismissOnEscape,
+  focusListbox,
+  hoverTrigger,
+  watchDropdown,
+} from '../packages/ui/src/dropdown.mjs';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function menu() {
+function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
   let focused: object;
   let notify: (() => void) | undefined;
   const doc = new EventTarget();
@@ -36,16 +41,18 @@ function menu() {
   const selected = makeOption(true);
   const panel = {
     id: 'choices',
+    getAttribute: () => (kind === 'listbox' ? 'listbox' : null),
     inert: true,
     querySelectorAll: () => [first, selected],
     matches: () => focused === first || focused === selected,
   };
   const wrapper = {
-    querySelector: () => panel,
+    dataset: { lumDropdown: kind === 'nav' ? 'nav' : '' },
+    children: [panel],
     matches: () => focused === trigger || panel.matches(),
   };
   const trigger = Object.assign(new EventTarget(), {
-    parentElement: wrapper,
+    closest: () => wrapper,
     getAttribute: () => panel.id,
     ownerDocument: doc,
     matches: () => focused === trigger,
@@ -144,3 +151,99 @@ it.each(['before', 'after'])(
     cleanup();
   }
 );
+
+it.each(['nav', 'dropdown'] as const)(
+  'handles clicks, child menus and focus leaving a %s',
+  (kind) => {
+    const state = menu(kind);
+    const close = vi.fn();
+    const cleanup = watchDropdown(state.trigger, close);
+    state.first.focus();
+    const child = { dataset: { lumDropdown: '' } };
+    const inside = [state.panel, state.wrapper];
+    state.emit('focusin', [state.first, ...inside]);
+    state.emit('click', [state.trigger, state.wrapper]);
+    state.emit('click', [state.first, child, ...inside]);
+    state.emit('click', [state.first, ...inside], true);
+    expect(close).not.toHaveBeenCalled();
+    expect(state.active()).toBe(state.first);
+    state.emit('click', [state.first, ...inside]);
+    expect(close).toHaveBeenCalledOnce();
+    expect(state.active()).toBe(state.trigger);
+    state.leave();
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(state.active()).toBe(state.outside);
+    cleanup();
+    state.emit('click', [state.outside]);
+    state.emit('focusin', [state.outside]);
+    expect(close).toHaveBeenCalledTimes(2);
+  }
+);
+
+it('honors nav-ignore-dismiss and closes when focus reaches the mobile bar', () => {
+  const state = menu('nav');
+  const close = vi.fn();
+  const cleanup = watchDropdown(state.trigger, close);
+  const keep = {
+    classList: { contains: (name: string) => name === 'nav-ignore-dismiss' },
+  };
+  state.emit('click', [state.first, keep, state.panel, state.wrapper]);
+  state.emit('focusin', [state.trigger, state.wrapper]);
+  expect(close).not.toHaveBeenCalled();
+  state.emit('focusin', [{}, state.wrapper]);
+  expect(close).toHaveBeenCalledOnce();
+  cleanup();
+});
+
+it('only lets the innermost open panel consume Escape and restore focus', () => {
+  const inner = menu('dropdown');
+  const outer = menu('nav');
+  const closeChild = vi.fn();
+  const closeParent = vi.fn();
+  const escape = Object.assign(new Event('keydown', { cancelable: true }), {
+    key: 'Escape',
+    isComposing: false,
+  });
+  inner.first.focus();
+  dismissOnEscape(escape, inner.trigger, closeChild);
+  dismissOnEscape(escape, outer.trigger, closeParent);
+  expect(inner.active()).toBe(inner.trigger);
+  expect(closeChild).toHaveBeenCalledOnce();
+  expect(closeParent).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['Escape', true],
+  ['Tab', false],
+] as const)('leaves %s (composing=%s) alone', (key, isComposing) => {
+  const state = menu();
+  const close = vi.fn();
+  const event = Object.assign(new Event('keydown', { cancelable: true }), {
+    key,
+    isComposing,
+  });
+  state.first.focus();
+  dismissOnEscape(event, state.trigger, close);
+  expect(close).not.toHaveBeenCalled();
+  expect(state.active()).toBe(state.first);
+  expect(event.defaultPrevented).toBe(false);
+});
+
+it('associates a keyboard-focused hover panel with its own trigger only', () => {
+  const menuState = menu('dropdown');
+  const other = { getAttribute: () => 'other' };
+  const panel = {
+    id: menuState.panel.id,
+    parentElement: { children: [other, menuState.trigger] },
+    querySelector: (selector: string) =>
+      selector === ':focus-visible' && menuState.active() === menuState.first
+        ? menuState.first
+        : null,
+  };
+  const element = panel as unknown as HTMLElement;
+  expect(hoverTrigger(element)).toBeUndefined();
+  menuState.first.focus();
+  expect(hoverTrigger(element)).toBe(menuState.trigger);
+  menuState.leave();
+  expect(hoverTrigger(element)).toBeUndefined();
+});

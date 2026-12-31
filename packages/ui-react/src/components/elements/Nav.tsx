@@ -2,6 +2,10 @@ import { MenuIcon } from 'lucide-react';
 import { getClasses } from '../functions';
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
+import {
+  dismissOnEscape,
+  watchDropdown,
+} from '../../../../ui/src/dropdown.mjs';
 import { ButtonContainer } from './ButtonContainer';
 
 export interface NavProps extends Omit<
@@ -53,29 +57,21 @@ export function Nav({
       setMenu(false);
       return;
     }
-    const doc = trigger.current?.ownerDocument;
-    if (nodismiss || !doc) return;
-    const onClick = (event: MouseEvent) => {
-      if (
-        event.target instanceof Element &&
-        event.target.closest('.nav-ignore-dismiss')
-      )
-        return;
-      setMenu(false);
-    };
-    doc.addEventListener('click', onClick);
-    return () => doc.removeEventListener('click', onClick);
+    const button = trigger.current;
+    if (nodismiss || !button) return;
+    return watchDropdown(button, () => setMenu(false));
   }, [menu, nohamburger, nodismiss]);
 
   return (
     <nav
       {...props}
+      data-lum-dropdown="nav"
       onKeyDown={(event) => {
         props.onKeyDown?.(event);
-        if (menu && event.key === 'Escape' && !event.defaultPrevented) {
-          setMenu(false);
-          trigger.current?.focus();
-        }
+        if (menu)
+          dismissOnEscape(event.nativeEvent, trigger.current, () =>
+            setMenu(false)
+          );
       }}
       className={getClasses({
         'top-0 left-0 z-50 flex flex-col': true,
@@ -86,44 +82,6 @@ export function Nav({
         [props.className ?? '']: true,
       })}
     >
-      {!nohamburger && (
-        <div
-          {...panelProps}
-          id={panelId}
-          inert={panelProps?.inert || !menu}
-          className={getClasses({
-            [panelProps?.className ?? '']: !!panelProps?.className,
-            'absolute top-full lum-card motion-safe:transition-all sm:hidden max-w-7xl gap-2 px-2 py-4': true,
-            'w-[calc(100%-(--spacing(8)))] mx-4': floating,
-            'w-[calc(100%-(--spacing(4)))] mx-2': !floating,
-            'mt-2': menu,
-            'pointer-events-none opacity-0 -mt-2 scale-95': !menu,
-            'backdrop-blur-lg': !noblur,
-            [colorClass]: true,
-          })}
-        >
-          {hamburger}
-        </div>
-      )}
-      {mobile && (
-        <ButtonContainer
-          {...mobileNavProps}
-          className={getClasses({
-            'fixed right-0 bottom-0 left-0 z-50 mx-2 mb-1 flex backdrop-blur-lg sm:hidden': true,
-            [colorClass]: true,
-            [mobileNavProps?.className ?? '']: !!mobileNavProps?.className,
-          })}
-          style={
-            {
-              '--lum-border-radius': '1.5rem',
-              '--lum-btn-p-x': '2.5',
-              ...mobileNavProps?.style,
-            } as React.CSSProperties
-          }
-        >
-          {mobile}
-        </ButtonContainer>
-      )}
       <div
         {...innerProps}
         style={
@@ -179,6 +137,44 @@ export function Nav({
           )}
         </div>
       </div>
+      {!nohamburger && (
+        <div
+          {...panelProps}
+          id={panelId}
+          inert={panelProps?.inert || !menu}
+          className={getClasses({
+            [panelProps?.className ?? '']: !!panelProps?.className,
+            'absolute top-full lum-card motion-safe:transition-all sm:hidden max-w-7xl gap-2 px-2 py-4': true,
+            'w-[calc(100%-(--spacing(8)))] mx-4': floating,
+            'w-[calc(100%-(--spacing(4)))] mx-2': !floating,
+            'mt-2': menu,
+            'pointer-events-none opacity-0 -mt-2 scale-95': !menu,
+            'backdrop-blur-lg': !noblur,
+            [colorClass]: true,
+          })}
+        >
+          {hamburger}
+        </div>
+      )}
+      {mobile && (
+        <ButtonContainer
+          {...mobileNavProps}
+          className={getClasses({
+            'fixed right-0 bottom-0 left-0 z-50 mx-2 mb-1 flex backdrop-blur-lg sm:hidden': true,
+            [colorClass]: true,
+            [mobileNavProps?.className ?? '']: !!mobileNavProps?.className,
+          })}
+          style={
+            {
+              '--lum-border-radius': '1.5rem',
+              '--lum-btn-p-x': '2.5',
+              ...mobileNavProps?.style,
+            } as React.CSSProperties
+          }
+        >
+          {mobile}
+        </ButtonContainer>
+      )}
     </nav>
   );
 }

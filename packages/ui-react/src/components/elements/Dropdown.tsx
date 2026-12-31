@@ -1,6 +1,11 @@
 import type React from 'react';
 import { useState, useEffect, useId, useRef } from 'react';
-import { focusListbox, watchDropdown } from '../../../../ui/src/dropdown.mjs';
+import {
+  dismissOnEscape,
+  focusListbox,
+  hoverTrigger,
+  watchDropdown,
+} from '../../../../ui/src/dropdown.mjs';
 import { DropdownButton } from './DropdownButton';
 import type { DropdownButtonProps } from './DropdownButton';
 import { getClasses } from '../functions';
@@ -40,24 +45,25 @@ export function Dropdown({
 
   useEffect(() => {
     if (!opened) return;
-    if ((hover && !listbox) || props.disabled) {
+    if (props.disabled) {
       setOpened(false);
       return;
     }
     const trigger = triggerRef.current;
     if (nocloseonclick || !trigger) return;
     return watchDropdown(trigger, () => setOpened(false));
-  }, [opened, nocloseonclick, hover, listbox, props.disabled]);
+  }, [opened, nocloseonclick, props.disabled]);
 
   return (
     <div
       {...outerProps}
+      data-lum-dropdown=""
       onKeyDown={(e) => {
         outerProps?.onKeyDown?.(e);
-        if (e.key === 'Escape' && opened && !e.defaultPrevented) {
-          setOpened(false);
-          triggerRef.current?.focus();
-        }
+        if (opened)
+          dismissOnEscape(e.nativeEvent, triggerRef.current, () =>
+            setOpened(false)
+          );
       }}
       className={getClasses({
         'relative touch-manipulation': true,
@@ -81,13 +87,12 @@ export function Dropdown({
           props.onClick?.(event);
           if (event.defaultPrevented || props.disabled) return;
           const keyboard =
-            listbox &&
             !panelProps?.inert &&
             event.detail === 0 &&
             event.currentTarget.matches(':focus');
           if (hover && !keyboard) return;
           triggerRef.current = event.currentTarget;
-          if (keyboard) {
+          if (listbox && keyboard) {
             setOpened(true);
             focusListbox(event.currentTarget);
           } else setOpened((isOpen) => !isOpen);
@@ -106,6 +111,14 @@ export function Dropdown({
       <div
         {...panelProps}
         id={panelId}
+        onFocus={(event) => {
+          panelProps?.onFocus?.(event);
+          if (!hover || opened) return;
+          const button = hoverTrigger(event.currentTarget);
+          if (!button) return;
+          triggerRef.current = button;
+          setOpened(true);
+        }}
         inert={panelProps?.inert || props.disabled || (!hover && !opened)}
         className={getClasses({
           'lum-bg-lum-input-bg absolute z-1000': true,

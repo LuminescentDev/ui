@@ -41,3 +41,29 @@ it.each([false, true])(
     for (const name of ['Start', 'Center', 'End']) expect(html).toContain(name);
   }
 );
+
+it('puts the hamburger links immediately after their trigger in the tab order', async () => {
+  const { html } = await renderToString(
+    <Nav panelProps={{ id: 'links' }}>
+      <a q:slot="hamburger" href="/docs">
+        Docs
+      </a>
+      <button q:slot="mobile" type="button">
+        Mobile
+      </button>
+    </Nav>,
+    {
+      containerTagName: 'div',
+      snapshot: false,
+      symbolMapper: (name) => [name, 'test.js'],
+    }
+  );
+  expect(html).toContain('data-lum-dropdown="nav"');
+  expect(html).toContain('aria-controls="links"');
+  expect(html).toContain('aria-expanded="false"');
+  expect(html).toMatch(/<div[^>]*id="links"[^>]* inert/);
+  expect(html.indexOf('aria-controls="links"')).toBeLessThan(
+    html.indexOf('Docs')
+  );
+  expect(html.indexOf('Docs')).toBeLessThan(html.indexOf('Mobile'));
+});

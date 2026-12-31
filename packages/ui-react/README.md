@@ -14,6 +14,11 @@ Use `innerProps`, `panelProps`, and `mobileNavProps` to customize the main bar,
 hamburger panel, and mobile bar. `floating`, `fixed`, `noblur`, `nohamburger`, and
 `nodismiss` control the layout and behavior.
 
+Open the hamburger menu and press Tab to reach its links. Moving focus to
+the mobile bar or outside the menu closes it. Add `nav-ignore-dismiss` to a
+control to keep the menu open when using it, or set `nodismiss` to disable
+automatic dismissal for the whole menu.
+
 ## Sidebar
 
 `Sidebar` stays visible on large screens and scrolls when its content exceeds
@@ -45,8 +50,10 @@ option buttons. Use `dropdownBefore`, `dropdownAfter`, `extraContent`, and
 `customDropdownButton` to customize the trigger and panel. A supplied `value`
 controls the selection; update it in `onChange`.
 
-`Dropdown` closes on outside clicks and Escape. `nocloseonclick` disables click
-dismissal. `outerContent` renders content outside its panel, alongside the trigger.
+Press Enter or Space to open a `Dropdown`, including a hover menu. Tab moves
+through the panel. Escape closes one menu at a time and returns focus to its
+trigger. Set `nocloseonclick` to disable automatic dismissal on clicks and
+focus leaving. `outerContent` renders alongside the trigger, outside the panel.
 
 ## Color picker
 

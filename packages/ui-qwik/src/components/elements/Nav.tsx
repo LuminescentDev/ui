@@ -9,6 +9,10 @@ import {
 } from '@qwik.dev/core';
 import { Menu } from '~/svg/Menu';
 import { getClassObject } from '../functions';
+import {
+  dismissOnEscape,
+  watchDropdown,
+} from '../../../../ui/src/dropdown.mjs';
 import { ButtonContainer } from './ButtonContainer';
 
 interface NavProps extends PropsOf<'nav'> {
@@ -48,34 +52,20 @@ export const Nav = component$<NavProps>(
         menu.value = false;
         return;
       }
-      const doc = trigger.value?.ownerDocument;
-      if (track(() => nodismiss) || !doc) return;
-      const onClick = (event: MouseEvent) => {
-        if (
-          event.target instanceof Element &&
-          event.target.closest('.nav-ignore-dismiss')
-        )
-          return;
-        menu.value = false;
-      };
-      doc.addEventListener('click', onClick);
-      cleanup(() => doc.removeEventListener('click', onClick));
+      const button = trigger.value;
+      if (track(() => nodismiss) || !button) return;
+      cleanup(watchDropdown(button, () => (menu.value = false)));
     });
 
     return (
       <nav
         {...props}
+        data-lum-dropdown="nav"
         onKeyDown$={[
           props.onKeyDown$,
           $((event) => {
-            if (
-              menu.value &&
-              event.key === 'Escape' &&
-              !event.defaultPrevented
-            ) {
-              menu.value = false;
-              trigger.value?.focus();
-            }
+            if (menu.value)
+              dismissOnEscape(event, trigger.value, () => (menu.value = false));
           }),
         ]}
         class={{
@@ -87,35 +77,6 @@ export const Nav = component$<NavProps>(
           ...getClassObject(Class),
         }}
       >
-        {!nohamburger && (
-          <div
-            {...panelProps}
-            id={panelId}
-            inert={panelProps?.inert || !menu.value}
-            class={{
-              'lum-card absolute top-full max-w-7xl gap-2 px-2 py-4 motion-safe:transition-all sm:hidden': true,
-              'mx-4 w-[calc(100%-(--spacing(8)))]': floating,
-              'mx-2 w-[calc(100%-(--spacing(4)))]': !floating,
-              'mt-2': menu.value,
-              'pointer-events-none -mt-2 scale-95 opacity-0': !menu.value,
-              'backdrop-blur-lg': !noblur,
-              ...getClassObject(colorClass),
-              ...getClassObject(panelProps?.class),
-            }}
-          >
-            <Slot name="hamburger" />
-          </div>
-        )}
-        <ButtonContainer
-          {...mobileNavProps}
-          class={{
-            'fixed right-0 bottom-0 left-0 z-50 mx-2 mb-1 flex backdrop-blur-lg sm:hidden': true,
-            ...getClassObject(colorClass),
-            ...getClassObject(mobileNavProps?.class),
-          }}
-        >
-          <Slot name="mobile" />
-        </ButtonContainer>
         <div
           {...innerProps}
           class={{
@@ -153,6 +114,35 @@ export const Nav = component$<NavProps>(
             )}
           </div>
         </div>
+        {!nohamburger && (
+          <div
+            {...panelProps}
+            id={panelId}
+            inert={panelProps?.inert || !menu.value}
+            class={{
+              'lum-card absolute top-full max-w-7xl gap-2 px-2 py-4 motion-safe:transition-all sm:hidden': true,
+              'mx-4 w-[calc(100%-(--spacing(8)))]': floating,
+              'mx-2 w-[calc(100%-(--spacing(4)))]': !floating,
+              'mt-2': menu.value,
+              'pointer-events-none -mt-2 scale-95 opacity-0': !menu.value,
+              'backdrop-blur-lg': !noblur,
+              ...getClassObject(colorClass),
+              ...getClassObject(panelProps?.class),
+            }}
+          >
+            <Slot name="hamburger" />
+          </div>
+        )}
+        <ButtonContainer
+          {...mobileNavProps}
+          class={{
+            'fixed right-0 bottom-0 left-0 z-50 mx-2 mb-1 flex backdrop-blur-lg sm:hidden': true,
+            ...getClassObject(colorClass),
+            ...getClassObject(mobileNavProps?.class),
+          }}
+        >
+          <Slot name="mobile" />
+        </ButtonContainer>
       </nav>
     );
   }

@@ -163,7 +163,7 @@ const catalog: ExampleSource[] = [
     name: 'Dropdown',
     category: 'Qwik / React Components',
     description:
-      'Dropdown menu component with customizable alignment, hover trigger, and panel placement.',
+      'Press Enter or Space to open a dropdown, including a hover menu. Tab moves through the panel. Escape closes the innermost menu and returns focus to its trigger.',
     props: [
       {
         name: 'id',
@@ -180,6 +180,12 @@ const catalog: ExampleSource[] = [
         type: 'boolean',
         default: 'false',
         description: 'Open dropdown menu on hover instead of click',
+      },
+      {
+        name: 'nocloseonclick',
+        type: 'boolean',
+        default: 'false',
+        description: 'Keep the panel open on clicks and when focus leaves',
       },
       {
         name: 'top',
@@ -276,7 +282,7 @@ const catalog: ExampleSource[] = [
     name: 'Nav',
     category: 'Qwik / React Components',
     description:
-      'Responsive navigation header component supporting start, center, end, hamburger dropdown, and fixed bottom mobile navigation bar slots.',
+      'Responsive header with a hamburger menu and optional fixed mobile bar. Open the menu and press Tab to reach its links. Escape returns focus to the menu button.',
     props: [
       {
         name: 'fixed',
@@ -292,6 +298,12 @@ const catalog: ExampleSource[] = [
         name: 'nohamburger',
         type: 'boolean',
         description: 'Hide the top-right hamburger menu button on mobile',
+      },
+      {
+        name: 'nodismiss',
+        type: 'boolean',
+        default: 'false',
+        description: 'Keep the menu open on clicks and when focus leaves',
       },
       {
         name: 'colorClass',
