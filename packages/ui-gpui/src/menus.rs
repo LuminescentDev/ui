@@ -201,13 +201,43 @@ impl<T: PartialEq + 'static> SelectMenu<T> {
     }
 }
 
-#[derive(Default)]
-struct ListFocus {
+struct ListFocus<T> {
+    options: Rc<Vec<(T, SharedString)>>,
     handles: Vec<FocusHandle>,
     scroll: ScrollHandle,
 }
 
-impl ListFocus {
+impl<T: PartialEq> ListFocus<T> {
+    fn sync(
+        &mut self,
+        options: Rc<Vec<(T, SharedString)>>,
+        selected: usize,
+        disabled: bool,
+        window: &Window,
+        cx: &mut App,
+    ) {
+        let count = options.len();
+        // Grow first and truncate last so the focused handle can move in
+        // either direction when the list changes length.
+        self.handles
+            .resize_with(count.max(self.handles.len()), || cx.focus_handle());
+        if !disabled
+            && count > 0
+            && let Some(index) = self.handles.iter().position(|h| h.is_focused(window))
+            && let Some((old, _)) = self.options.get(index)
+            && options.get(index).is_none_or(|(value, _)| value != old)
+        {
+            let target = options
+                .iter()
+                .position(|(v, _)| v == old)
+                .unwrap_or(selected);
+            self.handles.swap(index, target);
+            self.scroll.scroll_to_item(target);
+        }
+        self.handles.truncate(count);
+        self.options = options;
+    }
+
     fn navigate(&self, event: &KeyDownEvent, window: &mut Window, cx: &mut App) {
         if event.keystroke.modifiers != Default::default() {
             return;
@@ -242,32 +272,23 @@ impl<T: PartialEq + 'static> RenderOnce for SelectMenu<T> {
             .get(selected)
             .map(|(_, name)| name.clone())
             .unwrap_or_default();
-        let focus = window.use_keyed_state((self.id.clone(), "options"), cx, |_, _| {
-            ListFocus::default()
+        // Share one snapshot with the click handlers. Values need only
+        // PartialEq, and a live refresh can still identify the focused row.
+        let options = Rc::new(self.options);
+        let focus = window.use_keyed_state((self.id.clone(), "options"), cx, |_, _| ListFocus {
+            options: options.clone(),
+            handles: Vec::new(),
+            scroll: ScrollHandle::default(),
         });
         focus.update(cx, |list, cx| {
-            let count = self.options.len();
-            // A live list can lose the focused option while it is open.
-            if !self.disabled
-                && count > 0
-                && list
-                    .handles
-                    .iter()
-                    .skip(count)
-                    .any(|h| h.is_focused(window))
-            {
-                let target = list.handles[selected].clone();
-                list.scroll.scroll_to_item(selected);
-                window.defer(cx, move |window, cx| target.focus(window, cx));
-            }
-            list.handles.resize_with(count, || cx.focus_handle());
+            list.sync(options.clone(), selected, self.disabled, window, cx)
         });
         let label = self.label.clone();
         let list = focus.read(cx);
         let scroll = list.scroll.clone();
         ui.dropdown(self.id, caption.clone())
             .anchor(self.anchor)
-            .disabled(self.disabled || self.options.is_empty())
+            .disabled(self.disabled || options.is_empty())
             .popover(move |button| {
                 button
                     .role(Role::ComboBox)
@@ -295,32 +316,28 @@ impl<T: PartialEq + 'static> RenderOnce for SelectMenu<T> {
                             focus.update(cx, |list, cx| list.navigate(event, window, cx))
                         }
                     })
-                    .children(
-                        self.options
-                            .into_iter()
-                            .enumerate()
-                            .map(|(index, (value, name))| {
-                                let popup = popup.clone();
-                                let change = self.on_change.clone();
-                                let active = index == selected;
-                                ui.menu_item(("option", index))
-                                    .role(Role::ListBoxOption)
-                                    .aria_selected(active)
-                                    .track_focus(&list.handles[index])
-                                    .tab_stop(active)
-                                    .when(active, |item| {
-                                        item.bg(ui.accent.opacity(0.8)).hover(|s| s.bg(ui.accent))
-                                    })
-                                    .focus_visible(|s| s.border_color(ui.text))
-                                    .child(name)
-                                    .on_click(move |_, window, cx| {
-                                        popup.update(cx, |state, cx| state.dismiss(window, cx));
-                                        if let Some(change) = &change {
-                                            change(&value, window, cx);
-                                        }
-                                    })
-                            }),
-                    )
+                    .children(options.iter().enumerate().map(|(index, (_, name))| {
+                        let options = options.clone();
+                        let popup = popup.clone();
+                        let change = self.on_change.clone();
+                        let active = index == selected;
+                        ui.menu_item(("option", index))
+                            .role(Role::ListBoxOption)
+                            .aria_selected(active)
+                            .track_focus(&list.handles[index])
+                            .tab_stop(active)
+                            .when(active, |item| {
+                                item.bg(ui.accent.opacity(0.8)).hover(|s| s.bg(ui.accent))
+                            })
+                            .focus_visible(|s| s.border_color(ui.text))
+                            .child(name.clone())
+                            .on_click(move |_, window, cx| {
+                                popup.update(cx, |state, cx| state.dismiss(window, cx));
+                                if let Some(change) = &change {
+                                    change(&options[index].0, window, cx);
+                                }
+                            })
+                    }))
             })
     }
 }

@@ -78,7 +78,10 @@ The [appearance example](examples/appearance.rs) shows both kinds of menus.
 Select menus display the first option when the current value is missing.
 Empty menus are disabled. Use Enter or Space to open the list, arrows or
 Home/End to move focus, Enter or Space to choose, and Escape to cancel.
-Use `.close_on_click(false)` on a dropdown containing a form.
+When options change while the list is open, focus follows the highlighted
+value. If it disappears, focus returns to the selection. Refreshing the list
+does not fire `on_change`. Use `.close_on_click(false)` on a dropdown
+containing a form.
 
 The same example creates a color picker with
 `cx.new(|cx| ColorPickerState::new(window, cx).default_value(ui.accent))`.
