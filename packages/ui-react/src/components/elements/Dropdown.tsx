@@ -50,8 +50,11 @@ export function Dropdown({
       return;
     }
     const trigger = triggerRef.current;
-    if (nocloseonclick || !trigger) return;
-    return watchDropdown(trigger, () => setOpened(false));
+    if (!trigger) return;
+    return watchDropdown(
+      trigger,
+      nocloseonclick ? undefined : () => setOpened(false)
+    );
   }, [opened, nocloseonclick, props.disabled]);
 
   return (

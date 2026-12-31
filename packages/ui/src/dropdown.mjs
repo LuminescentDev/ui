@@ -36,26 +36,47 @@ export function focusInvalidSelect(select) {
   return message;
 }
 
+// Native option values are strings. Distinguish repeated values without
+// changing the identities of other rows when options arrive or move.
+export function optionKeys(options) {
+  const counts = new Map();
+  return options.map(({ value }) => {
+    const id = String(value);
+    const occurrence = counts.get(id) ?? 0;
+    counts.set(id, occurrence + 1);
+    return occurrence + ':' + id;
+  });
+}
+
+function focusChoice(panel, preferred) {
+  const options = Array.from(
+    panel.querySelectorAll(
+      ':scope > button[role="option"]:not(:disabled, [hidden], [inert], [aria-hidden="true"], [aria-disabled="true"])'
+    )
+  );
+  const selected = options.find(
+    (option) => option.getAttribute('aria-selected') === 'true'
+  );
+  if (preferred && options.includes(preferred)) {
+    preferred.focus();
+    if (preferred.matches(':focus')) return true;
+  }
+  selected?.focus();
+  if (selected?.matches(':focus')) return true;
+  for (const option of options) {
+    option.focus();
+    if (option.matches(':focus')) return true;
+  }
+  return false;
+}
+
 export function focusListbox(trigger) {
   const panel = getPanel(trigger, trigger.closest('[data-lum-dropdown]'));
   if (panel?.getAttribute('role') !== 'listbox' || !trigger.matches(':focus'))
     return;
   const focus = () => {
     if (panel.inert || !trigger.matches(':focus')) return;
-    const options = Array.from(
-      panel.querySelectorAll(
-        ':scope > button[role="option"]:not(:disabled, [hidden], [inert], [aria-hidden="true"], [aria-disabled="true"])'
-      )
-    );
-    const selected = options.find(
-      (option) => option.getAttribute('aria-selected') === 'true'
-    );
-    selected?.focus();
-    if (selected?.matches(':focus')) return;
-    for (const option of options) {
-      option.focus();
-      if (option.matches(':focus')) return;
-    }
+    focusChoice(panel);
   };
   if (!panel.inert) return focus();
 
@@ -73,10 +94,60 @@ export function focusListbox(trigger) {
   trigger.addEventListener('blur', cleanup);
 }
 
+// Moving a keyed button can detach it briefly and leave focus on the page.
+// Restore only the option lost by this mutation. Never steal focus back from
+// another field, a nested menu, or a panel that has already closed.
+function watchOptions(trigger, panel) {
+  const doc = trigger.ownerDocument;
+  const current = () =>
+    panel.querySelector(':scope > button[role="option"]:focus');
+  let focused = current();
+  const remember = () => {
+    focused = current();
+  };
+  const restore = (records) => {
+    if (
+      !focused ||
+      panel.inert ||
+      !panel.isConnected ||
+      trigger.disabled ||
+      doc.activeElement !== doc.body ||
+      !records.some((record) =>
+        Array.from(record.removedNodes).includes(focused)
+      )
+    )
+      return;
+    if (!focusChoice(panel, focused)) trigger.focus();
+  };
+  const observer = new MutationObserver(restore);
+  const blur = (event) => {
+    if (event.relatedTarget || !focused) return;
+    // Removing a focused row can blur it before the observer is notified.
+    // Handle that removal, then forget any deliberate blur to the page.
+    queueMicrotask(() => {
+      restore(observer.takeRecords());
+      remember();
+    });
+  };
+  observer.observe(panel, { childList: true });
+  doc.addEventListener('focusout', blur);
+  doc.addEventListener('focusin', remember);
+  return () => {
+    observer.disconnect();
+    doc.removeEventListener('focusin', remember);
+    doc.removeEventListener('focusout', blur);
+  };
+}
+
 export function watchDropdown(trigger, close) {
   const doc = trigger.ownerDocument;
   const root = trigger.closest('[data-lum-dropdown]');
   const panel = getPanel(trigger, root);
+  const unwatch =
+    panel?.getAttribute('role') === 'listbox'
+      ? watchOptions(trigger, panel)
+      : undefined;
+  if (!close) return unwatch ?? (() => {});
   const nav = root?.dataset.lumDropdown === 'nav';
   const focusScope = nav ? panel : root;
   const ignore = (path) =>
@@ -121,6 +192,7 @@ export function watchDropdown(trigger, close) {
   )
     close();
   return () => {
+    unwatch?.();
     doc.removeEventListener('click', click);
     doc.removeEventListener('focusin', focus);
   };

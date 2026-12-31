@@ -1,6 +1,9 @@
 import type React from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { focusInvalidSelect } from '../../../../ui/src/dropdown.mjs';
+import {
+  focusInvalidSelect,
+  optionKeys,
+} from '../../../../ui/src/dropdown.mjs';
 import { onFormReset } from '../functions/onFormReset';
 import { Dropdown } from './Dropdown';
 import type { DropdownProps } from './Dropdown';
@@ -111,6 +114,7 @@ export function SelectMenu({
     values?.findIndex((v) => String(v.value) === requested) ?? -1
   );
   const selected = values?.[selectedIndex];
+  const keys = optionKeys(values ?? []);
   const selectValue = String(selected?.value ?? '');
   const selectRef = useRef<HTMLSelectElement>(null);
   const disabled = props.disabled || selectProps?.disabled;
@@ -203,7 +207,7 @@ export function SelectMenu({
     >
       {values?.map(({ name, value, custom }, i) => (
         <button
-          key={i}
+          key={keys[i]}
           tabIndex={panel.role === 'listbox' ? -1 : undefined}
           {...btnProps}
           disabled={disabled || btnProps?.disabled}

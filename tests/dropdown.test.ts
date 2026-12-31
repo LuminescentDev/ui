@@ -4,6 +4,7 @@ import {
   focusInvalidSelect,
   focusListbox,
   hoverTrigger,
+  optionKeys,
   watchDropdown,
 } from '../packages/ui/src/dropdown.mjs';
 
@@ -11,17 +12,24 @@ afterEach(() => vi.unstubAllGlobals());
 
 function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
   let focused: object;
-  let notify: (() => void) | undefined;
+  type Records = { removedNodes: object[] }[];
+  let notify: ((records: Records) => void) | undefined;
+  const pending: Records = [];
+  const body = {};
   const doc = new EventTarget();
+  Object.defineProperty(doc, 'body', { value: body });
   Object.defineProperty(doc, 'activeElement', { get: () => focused });
   // The tests drive attribute changes directly, including delayed Qwik renders.
   vi.stubGlobal(
     'MutationObserver',
     class {
-      constructor(callback: () => void) {
+      constructor(callback: (records: Records) => void) {
         notify = callback;
       }
       observe() {}
+      takeRecords() {
+        return pending.splice(0);
+      }
       disconnect() {
         notify = undefined;
       }
@@ -40,11 +48,14 @@ function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
   }
   const first = makeOption(false);
   const selected = makeOption(true);
+  let options = [first, selected];
   const panel = {
     id: 'choices',
+    isConnected: true,
     getAttribute: () => (kind === 'listbox' ? 'listbox' : null),
     inert: true,
-    querySelectorAll: () => [first, selected],
+    querySelector: () => options.find((item) => item.matches()),
+    querySelectorAll: () => options,
     matches: () => focused === first || focused === selected,
   };
   const wrapper = {
@@ -64,7 +75,7 @@ function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
   focused = trigger;
   const ready = () => {
     panel.inert = false;
-    notify?.();
+    notify?.([]);
   };
   const emit = (type: string, path: object[], canceled = false) => {
     const event = new Event(type, { cancelable: true });
@@ -88,6 +99,17 @@ function menu(kind: 'listbox' | 'nav' | 'dropdown' = 'listbox') {
     ready,
     emit,
     leave,
+    body,
+    blur: (removed: object[] = []) => {
+      focused = body;
+      emit('focusout', [panel, wrapper]);
+      if (removed.length) pending.push({ removedNodes: removed });
+    },
+    redraw: (rows: typeof options, removed: object[]) => {
+      if (removed.includes(focused)) focused = body;
+      options = rows;
+      notify?.([{ removedNodes: removed }]);
+    },
     active: () => focused,
     observing: () => !!notify,
   };
@@ -116,6 +138,63 @@ it('passes the native validation message to the visible trigger only when the br
   trigger.disabled = true;
   expect(focusInvalidSelect(select)).toBeUndefined();
   expect(trigger.focus).toHaveBeenCalledOnce();
+});
+
+it('keeps option keys stable across insertions and distinct for repeated native values', () => {
+  const names = [{ value: 0 }, { value: '0' }, { value: '' }, { value: '0:' }];
+  const keys = optionKeys(names);
+  expect(new Set(keys).size).toBe(keys.length);
+  expect(optionKeys([{ value: 'new' }, ...names]).slice(1)).toEqual(keys);
+});
+
+it.each([true, false])(
+  'restores a moved option and falls back to the selected one after removal (auto close %s)',
+  (auto) => {
+    const state = menu();
+    state.ready();
+    state.first.focus();
+    const cleanup = watchDropdown(state.trigger, auto ? vi.fn() : undefined);
+    state.redraw([state.selected, state.first], [state.first]);
+    expect(state.active()).toBe(state.first);
+    state.redraw([state.selected], [state.first]);
+    expect(state.active()).toBe(state.selected);
+    state.emit('focusin', [state.selected, state.panel]);
+    state.redraw([], [state.selected]);
+    expect(state.active()).toBe(state.trigger);
+    cleanup();
+    expect(state.observing()).toBe(false);
+  }
+);
+
+it('ignores a late list update when focus has left or the panel has closed', () => {
+  const state = menu();
+  state.ready();
+  state.first.focus();
+  const cleanup = watchDropdown(state.trigger, vi.fn());
+  state.leave();
+  state.redraw([state.selected], [state.first]);
+  expect(state.active()).toBe(state.outside);
+  state.selected.focus();
+  state.emit('focusin', [state.selected, state.panel]);
+  state.panel.inert = true;
+  state.redraw([], [state.selected]);
+  expect(state.active()).not.toBe(state.trigger);
+  cleanup();
+});
+
+it('distinguishes a temporary detach from leaving a sticky menu for the page', async () => {
+  const state = menu();
+  state.ready();
+  state.first.focus();
+  const cleanup = watchDropdown(state.trigger);
+  state.blur([state.first]);
+  await Promise.resolve();
+  expect(state.active()).toBe(state.first);
+  state.blur();
+  await Promise.resolve();
+  state.redraw([state.selected], [state.first]);
+  expect(state.active()).toBe(state.body);
+  cleanup();
 });
 
 it('waits for the panel to open and prefers the current option', () => {

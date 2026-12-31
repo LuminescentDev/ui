@@ -51,8 +51,11 @@ export const Dropdown = component$<DropdownProps>(
         return;
       }
       const button = trigger.value;
-      if (track(() => nocloseonclick) || !button) return;
-      cleanup(watchDropdown(button, () => (opened.value = false)));
+      if (!button) return;
+      const close = track(() => nocloseonclick)
+        ? undefined
+        : () => (opened.value = false);
+      cleanup(watchDropdown(button, close));
     });
 
     return (

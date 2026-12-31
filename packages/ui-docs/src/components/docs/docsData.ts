@@ -485,7 +485,8 @@ const catalog: ExampleSource[] = [
       {
         name: 'values',
         type: 'Array<{ name: string, value: string | number }>',
-        description: 'Options to display in the menu',
+        description:
+          'Use stable values so keyboard focus follows an option when the list changes. If that option disappears, focus returns to the selection.',
       },
       {
         name: 'value',

@@ -10,8 +10,11 @@ export function dismissOnEscape(
 export function focusInvalidSelect(
   select: HTMLSelectElement
 ): string | undefined;
+export function optionKeys(
+  options: readonly { value: string | number }[]
+): string[];
 export function focusListbox(trigger: HTMLButtonElement): void;
 export function watchDropdown(
   trigger: HTMLButtonElement,
-  close: () => void
+  close?: () => void
 ): () => void;

@@ -55,6 +55,10 @@ To require a choice, put a placeholder with `value: ''` first and pass
 submit, focus moves to its trigger and the browser’s validation message appears
 beside it. Choosing a value or resetting the form clears the message.
 
+Use stable option values for lists that refresh while the menu is open.
+Keyboard focus follows the highlighted value when options move. If that value
+disappears, focus returns to the selection without firing `onChange`.
+
 Press Enter or Space to open a `Dropdown`, including a hover menu. Tab moves
 through the panel. Escape closes one menu at a time and returns focus to its
 trigger. Set `nocloseonclick` to disable automatic dismissal on clicks and

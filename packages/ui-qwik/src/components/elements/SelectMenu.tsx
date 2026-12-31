@@ -11,7 +11,10 @@ import {
   useSignal,
   useTask$,
 } from '@qwik.dev/core';
-import { focusInvalidSelect } from '../../../../ui/src/dropdown.mjs';
+import {
+  focusInvalidSelect,
+  optionKeys,
+} from '../../../../ui/src/dropdown.mjs';
 import { getClassObject } from '../functions';
 import { afterFormReset } from '../functions/afterFormReset';
 import { Dropdown, DropdownProps } from './Dropdown';
@@ -116,6 +119,7 @@ export const SelectMenu = component$<SelectMenuProps>(
     });
     const selectedIndex = selection.value;
     const selected = values[selectedIndex];
+    const keys = optionKeys(values);
     const selectedValue = selected?.value.toString();
     const disabled = props.disabled || selectProps?.disabled;
     const panel = { role: 'listbox', ...panelProps } as const;
@@ -204,7 +208,7 @@ export const SelectMenu = component$<SelectMenuProps>(
             <button
               tabIndex={panel.role === 'listbox' ? -1 : undefined}
               {...btnProps}
-              key={i}
+              key={keys[i]}
               disabled={disabled || btnProps?.disabled}
               type="button"
               onKeyDown$={[btnProps?.onKeyDown$, focusOption]}
