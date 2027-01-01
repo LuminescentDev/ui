@@ -291,14 +291,14 @@ importers:
         specifier: ^17.13.0
         version: 17.15.1
       lucide-icons-qwik:
-        specifier: 1.16.0-qwik-v2
-        version: 1.16.0-qwik-v2
+        specifier: 1.25.0-qwik-v2.1
+        version: 1.25.0-qwik-v2.1(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2))
       oxlint-plugin-qwik:
         specifier: ^0.0.9
         version: 0.0.9(oxlint@1.99.0(vite-plus@1.12.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.0)))
       simple-icons-qwik:
-        specifier: 16.19.0-qwik-v2
-        version: 16.19.0-qwik-v2
+        specifier: 16.27.0-qwik-v2.1
+        version: 16.27.0-qwik-v2.1(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2))
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
@@ -4156,9 +4156,11 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-icons-qwik@1.16.0-qwik-v2:
-    resolution: {integrity: sha512-wTDi5WK/DIBbgP8/mer2vgQ0zUeag3/DgrGHqYRZADZMZWU0xvQQhFP/WMHJ3R6vkugTq8akFJTc+35APgJMiw==}
-    engines: {node: '>=16.8.0 <18.0.0 || >=18.11'}
+  lucide-icons-qwik@1.25.0-qwik-v2.1:
+    resolution: {integrity: sha512-cFb4I/N52/wAlYPeqOo4U0T4vfXZvv4gA8umQTDBalYpMmAxCTIkfA6wZbo3UiXUsXss7A9gzPfzMb5Eyzt7Gw==}
+    engines: {node: ^20.3.0 || >=21.0.0}
+    peerDependencies:
+      '@qwik.dev/core': ^2.0.0-rc.6
 
   lucide-react@1.98.0:
     resolution: {integrity: sha512-jqgXiyPvRkzU3rubWiLkUdxKnpbqINIL7CEFJVgky/uXlGtWDwKNkWsDgFF06ZrLmOSSDoQoxDkt/VtMtnk1xQ==}
@@ -4975,9 +4977,11 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  simple-icons-qwik@16.19.0-qwik-v2:
-    resolution: {integrity: sha512-ybnWJAdQNf9KlGtg0l/XGa2f4OoPTLfmfIxDmpiV6DGlpgRQ7H8PbOmSkifxjL/w1TUdaY2NwNbll6I7Jxek/w==}
-    engines: {node: '>=16.8.0 <18.0.0 || >=18.11'}
+  simple-icons-qwik@16.27.0-qwik-v2.1:
+    resolution: {integrity: sha512-ZNBcwrnmUWCE+IPNnc+VhDDT33pm6lMsAx33aYMcjL8mKbmEmFp5Fba1s3BdThnaPnxUsTa7DqLqp0cmUw2q1Q==}
+    engines: {node: ^20.3.0 || >=21.0.0}
+    peerDependencies:
+      '@qwik.dev/core': ^2.0.0-rc.6
 
   siphash@1.2.0:
     resolution: {integrity: sha512-zGo/O5A0Nr4oSteEAMlhemqQpCBbVTRaTjUQdO+QFUqe1iofq/NNPe2W1RxJreh89fIk6NhQcNi41UeTGCvr+g==}
@@ -9065,7 +9069,9 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-icons-qwik@1.16.0-qwik-v2: {}
+  lucide-icons-qwik@1.25.0-qwik-v2.1(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)):
+    dependencies:
+      '@qwik.dev/core': 2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)
 
   lucide-react@1.98.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
@@ -10598,7 +10604,9 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  simple-icons-qwik@16.19.0-qwik-v2: {}
+  simple-icons-qwik@16.27.0-qwik-v2.1(@qwik.dev/core@2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)):
+    dependencies:
+      '@qwik.dev/core': 2.0.0-rc.6(@oxc-project/types@0.163.0)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.0))(esbuild@0.28.2)(vitest@5.1.2)
 
   siphash@1.2.0: {}
 
